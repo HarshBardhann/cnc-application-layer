@@ -1,0 +1,49 @@
+
+======================================================================
+   DNS  DEMONSTRATION
+======================================================================
+23:06:45.033  DNS     *   === 1. A record lookup ===
+23:06:45.034  DNS    -->  query id=0x8628 www.cnclab.local. A
+  0000  86 28 01 00 00 01 00 00 00 00 00 00 03 77 77 77  |.(...........www|
+  0010  06 63 6e 63 6c 61 62 05 6c 6f 63 61 6c 00 00 01  |.cnclab.local...|
+  0020  00 01                                            |..|
+23:06:45.035  DNS    <--  query id=0x8628 rd=1 www.cnclab.local. A from 127.0.0.1:56393
+23:06:45.035  DNS     *   query bytes on the wire:
+  0000  86 28 01 00 00 01 00 00 00 00 00 00 03 77 77 77  |.(...........www|
+  0010  06 63 6e 63 6c 61 62 05 6c 6f 63 61 6c 00 00 01  |.cnclab.local...|
+  0020  00 01                                            |..|
+23:06:45.035  DNS    -->  answer  www.cnclab.local. A 127.0.0.1  ttl=300
+23:06:45.035  DNS    <--  response aa=1 rcode=NOERROR answers=1
+23:06:45.035  DNS    <--    www.cnclab.local.  300  IN  A  127.0.0.1
+23:06:45.035  DNS     *   === 2. another A record ===
+23:06:45.035  DNS    -->  query id=0x69a9 smvdu.cnclab.local. A
+23:06:45.035  DNS    <--  query id=0x69a9 rd=1 smvdu.cnclab.local. A from 127.0.0.1:56394
+23:06:45.035  DNS     *   query bytes on the wire:
+  0000  69 a9 01 00 00 01 00 00 00 00 00 00 05 73 6d 76  |i............smv|
+  0010  64 75 06 63 6e 63 6c 61 62 05 6c 6f 63 61 6c 00  |du.cnclab.local.|
+  0020  00 01 00 01                                      |....|
+23:06:45.035  DNS    -->  answer  smvdu.cnclab.local. A 10.0.0.25  ttl=300
+23:06:45.036  DNS    <--  response aa=1 rcode=NOERROR answers=1
+23:06:45.036  DNS    <--    smvdu.cnclab.local.  300  IN  A  10.0.0.25
+23:06:45.036  DNS     *   === 3. CNAME, resolved through to the A record ===
+23:06:45.036  DNS    -->  query id=0x7e1f web.cnclab.local. A
+23:06:45.036  DNS    <--  query id=0x7e1f rd=1 web.cnclab.local. A from 127.0.0.1:56395
+23:06:45.036  DNS     *   query bytes on the wire:
+  0000  7e 1f 01 00 00 01 00 00 00 00 00 00 03 77 65 62  |~............web|
+  0010  06 63 6e 63 6c 61 62 05 6c 6f 63 61 6c 00 00 01  |.cnclab.local...|
+  0020  00 01                                            |..|
+23:06:45.036  DNS    -->  answer  web.cnclab.local. CNAME www.cnclab.local.  ttl=300
+23:06:45.036  DNS    -->  answer  www.cnclab.local. A 127.0.0.1  ttl=300
+23:06:45.036  DNS    <--  response aa=1 rcode=NOERROR answers=2
+23:06:45.036  DNS    <--    web.cnclab.local.  300  IN  CNAME  www.cnclab.local.
+23:06:45.036  DNS    <--    www.cnclab.local.  300  IN  A  127.0.0.1
+23:06:45.036  DNS     *   === 4. name that does not exist ===
+23:06:45.036  DNS    -->  query id=0xf9f3 nosuchhost.cnclab.local. A
+23:06:45.036  DNS    <--  query id=0xf9f3 rd=1 nosuchhost.cnclab.local. A from 127.0.0.1:56396
+23:06:45.036  DNS     *   query bytes on the wire:
+  0000  f9 f3 01 00 00 01 00 00 00 00 00 00 0a 6e 6f 73  |.............nos|
+  0010  75 63 68 68 6f 73 74 06 63 6e 63 6c 61 62 05 6c  |uchhost.cnclab.l|
+  0020  6f 63 61 6c 00 00 01 00 01                       |ocal.....|
+23:06:45.036  DNS    -->  response rcode=NXDOMAIN (no such name)
+23:06:45.037  DNS    <--  response aa=1 rcode=NXDOMAIN answers=0
+23:06:45.037  DNS    <--    ** server can't find nosuchhost.cnclab.local.: NXDOMAIN

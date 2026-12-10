@@ -1,0 +1,132 @@
+
+======================================================================
+   POP3  DEMONSTRATION
+======================================================================
+23:06:45.873  POP3    *   === 1. user2 collects the mail user1 sent ===
+23:06:45.873  POP3    *   connection from 127.0.0.1:56181
+23:06:45.873  POP3   -->  +OK CNC-AppLayer POP3 server ready
+23:06:45.873  POP3   <--  +OK CNC-AppLayer POP3 server ready
+23:06:45.873  POP3   -->  USER user2
+23:06:45.873  POP3   <--  USER user2
+23:06:45.873  POP3   -->  +OK mailbox user2 - send PASS
+23:06:45.873  POP3   <--  +OK mailbox user2 - send PASS
+23:06:45.873  POP3   -->  PASS ********
+23:06:45.873  POP3   <--  PASS ********
+23:06:45.874  POP3   -->  +OK mailbox locked, 1 messages (569 octets)
+23:06:45.874  POP3   <--  +OK mailbox locked, 1 messages (569 octets)
+23:06:45.874  POP3   -->  STAT
+23:06:45.874  POP3   <--  STAT
+23:06:45.874  POP3   -->  +OK 1 569
+23:06:45.874  POP3   <--  +OK 1 569
+23:06:45.874  POP3   -->  LIST
+23:06:45.874  POP3   <--  LIST
+23:06:45.874  POP3   -->  +OK scan listing follows
+23:06:45.874  POP3   -->  1 569
+23:06:45.874  POP3   -->  .
+23:06:45.874  POP3   <--  +OK scan listing follows
+23:06:45.874  POP3   <--    1 569
+23:06:45.874  POP3   -->  RETR 1
+23:06:45.874  POP3   <--  RETR 1
+23:06:45.880  POP3   -->  +OK 569 octets
+23:06:45.880  POP3   <--  +OK 569 octets
+23:06:45.881  POP3   -->  <message 1, 569 octets, terminated by '.'>
+23:06:45.881  POP3    *   message 1: 18 lines
+23:06:45.881  POP3   <--    | Return-Path: <user1@cnclab.local>
+23:06:45.881  POP3   <--    | Received: from client.cnclab.local by cnclab.local
+23:06:45.881  POP3   <--    |         for <user2@cnclab.local>; Thu, 10 Dec 2026 17:36:45 -0000
+23:06:45.881  POP3   <--    | From: <user1@cnclab.local>
+23:06:45.881  POP3   <--    | To: <user2@cnclab.local>
+23:06:45.881  POP3   <--    | Subject: Application Layer project
+23:06:45.881  POP3   <--    | Date: Thu, 10 Dec 2026 17:36:45 -0000
+23:06:45.881  POP3   <--    | Message-ID: <179692420566.11624.11430758358771558115@cnclab.local>
+23:06:45.881  POP3   <--    | MIME-Version: 1.0
+23:06:45.881  POP3   <--    | Content-Type: text/plain; charset=utf-8
+23:06:45.881  POP3   <--    | 
+23:06:45.881  POP3   <--    | Hello user2,
+23:06:45.881  POP3   <--    | 
+23:06:45.881  POP3   <--    | This message travelled over a hand-written SMTP implementation
+23:06:45.881  POP3   <--    | and will be collected over a hand-written POP3 implementation.
+23:06:45.881  POP3   <--    | 
+23:06:45.881  POP3   <--    | -- user1
+23:06:45.881  POP3   <--    | 
+23:06:45.881  POP3   -->  NOOP
+23:06:45.881  POP3   <--  NOOP
+23:06:45.881  POP3   <--  +OK
+23:06:45.881  POP3   -->  QUIT
+23:06:45.881  POP3   -->  +OK
+23:06:45.881  POP3   <--  QUIT
+23:06:45.881  POP3   -->  +OK signing off
+23:06:45.881  POP3    *   closed 127.0.0.1:56181
+23:06:45.881  POP3   <--  +OK signing off
+23:06:45.882  POP3    *   === 2. wrong password is refused ===
+23:06:45.882  POP3    *   connection from 127.0.0.1:56182
+23:06:45.882  POP3   -->  +OK CNC-AppLayer POP3 server ready
+23:06:45.882  POP3   <--  +OK CNC-AppLayer POP3 server ready
+23:06:45.882  POP3   -->  USER user1
+23:06:45.882  POP3   <--  USER user1
+23:06:45.882  POP3   -->  +OK mailbox user1 - send PASS
+23:06:45.882  POP3   <--  +OK mailbox user1 - send PASS
+23:06:45.882  POP3   -->  PASS ********
+23:06:45.882  POP3   <--  PASS ********
+23:06:45.882  POP3   -->  -ERR invalid password
+23:06:45.882  POP3   <--  -ERR invalid password
+23:06:45.882  POP3   -->  STAT
+23:06:45.883  POP3   <--  STAT
+23:06:45.883  POP3   -->  -ERR authenticate first
+23:06:45.883  POP3   <--  -ERR authenticate first
+23:06:45.883  POP3   -->  QUIT
+23:06:45.883  POP3   <--  QUIT
+23:06:45.883  POP3   -->  -ERR authenticate first
+23:06:45.883  POP3   <--  -ERR authenticate first
+23:06:45.883  POP3    *   === 3. user1 reads the reply, then deletes it ===
+23:06:45.883  POP3    *   closed 127.0.0.1:56182
+23:06:45.883  POP3    *   connection from 127.0.0.1:56183
+23:06:45.883  POP3   -->  +OK CNC-AppLayer POP3 server ready
+23:06:45.883  POP3   <--  +OK CNC-AppLayer POP3 server ready
+23:06:45.883  POP3   -->  USER user1
+23:06:45.883  POP3   <--  USER user1
+23:06:45.883  POP3   -->  +OK mailbox user1 - send PASS
+23:06:45.883  POP3   <--  +OK mailbox user1 - send PASS
+23:06:45.883  POP3   -->  PASS ********
+23:06:45.883  POP3   <--  PASS ********
+23:06:45.884  POP3   -->  +OK mailbox locked, 1 messages (472 octets)
+23:06:45.884  POP3   <--  +OK mailbox locked, 1 messages (472 octets)
+23:06:45.884  POP3   -->  STAT
+23:06:45.884  POP3   <--  STAT
+23:06:45.884  POP3   -->  +OK 1 472
+23:06:45.884  POP3   <--  +OK 1 472
+23:06:45.884  POP3   -->  RETR 1
+23:06:45.884  POP3   <--  RETR 1
+23:06:45.889  POP3   -->  +OK 472 octets
+23:06:45.889  POP3   <--  +OK 472 octets
+23:06:45.889  POP3   -->  <message 1, 472 octets, terminated by '.'>
+23:06:45.890  POP3    *   message 1: 14 lines
+23:06:45.890  POP3   <--    | Return-Path: <user2@cnclab.local>
+23:06:45.890  POP3   <--    | Received: from client.cnclab.local by cnclab.local
+23:06:45.890  POP3   <--    |         for <user1@cnclab.local>; Thu, 10 Dec 2026 17:36:45 -0000
+23:06:45.890  POP3   <--    | From: <user2@cnclab.local>
+23:06:45.890  POP3   <--    | To: <user1@cnclab.local>
+23:06:45.890  POP3   <--    | Subject: Re: Application Layer project
+23:06:45.890  POP3   <--    | Date: Thu, 10 Dec 2026 17:36:45 -0000
+23:06:45.890  POP3   <--    | Message-ID: <179692420566.11624.8104416871920787754@cnclab.local>
+23:06:45.890  POP3   <--    | MIME-Version: 1.0
+23:06:45.890  POP3   <--    | Content-Type: text/plain; charset=utf-8
+23:06:45.890  POP3   <--    | 
+23:06:45.890  POP3   <--    | Got it. The SMTP/POP3 pair works end to end.
+23:06:45.890  POP3   <--    | -- user2
+23:06:45.890  POP3   <--    | 
+23:06:45.890  POP3   -->  DELE 1
+23:06:45.890  POP3   <--  DELE 1
+23:06:45.890  POP3   -->  +OK message 1 marked for deletion
+23:06:45.890  POP3   <--  +OK message 1 marked for deletion
+23:06:45.890  POP3   -->  STAT
+23:06:45.890  POP3   <--  STAT
+23:06:45.890  POP3   -->  +OK 0 0
+23:06:45.890  POP3   <--  +OK 0 0
+23:06:45.890  POP3   -->  QUIT
+23:06:45.890  POP3   <--  QUIT
+23:06:45.890  POP3    *   deleted message 1 from the mailbox
+23:06:45.890  POP3   -->  +OK signing off
+23:06:45.890  POP3   <--  +OK signing off
+23:06:45.890  POP3    *   closed 127.0.0.1:56183
+23:06:45.890  POP3    *   mailbox updated on QUIT - the message is really gone

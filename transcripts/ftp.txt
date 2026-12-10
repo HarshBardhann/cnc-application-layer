@@ -1,0 +1,165 @@
+
+======================================================================
+   FTP  DEMONSTRATION
+======================================================================
+23:06:45.237  FTP     *   === 1. connect and log in ===
+23:06:45.238  FTP     *   connection from 127.0.0.1:56159
+23:06:45.238  FTP    -->  220 CNC Application Layer FTP service ready
+23:06:45.239  FTP    <--  220 CNC Application Layer FTP service ready
+23:06:45.239  FTP    -->  USER student
+23:06:45.239  FTP    <--  USER student
+23:06:45.239  FTP    -->  331 User name okay, need password
+23:06:45.239  FTP    <--  331 User name okay, need password
+23:06:45.239  FTP    -->  PASS ********
+23:06:45.239  FTP    <--  PASS ********
+23:06:45.239  FTP    -->  230 User logged in, proceed
+23:06:45.239  FTP    <--  230 User logged in, proceed
+23:06:45.239  FTP    -->  SYST
+23:06:45.239  FTP    <--  SYST
+23:06:45.239  FTP    -->  215 UNIX Type: L8
+23:06:45.239  FTP    <--  215 UNIX Type: L8
+23:06:45.239  FTP    -->  PWD
+23:06:45.239  FTP    <--  PWD
+23:06:45.239  FTP    -->  257 "/" is the current directory
+23:06:45.239  FTP    <--  257 "/" is the current directory
+23:06:45.239  FTP     *   === 2. directory listing over the data channel ===
+23:06:45.239  FTP    -->  PASV
+23:06:45.239  FTP    <--  PASV
+23:06:45.239  FTP    -->  227 Entering Passive Mode (127,0,0,1,219,96)
+23:06:45.239  FTP     *   data channel waiting on 127.0.0.1:56160
+23:06:45.239  FTP    <--  227 Entering Passive Mode (127,0,0,1,219,96)
+23:06:45.239  FTP     *   data channel will be 127.0.0.1:56160
+23:06:45.239  FTP    -->  LIST
+23:06:45.240  FTP    <--  LIST
+23:06:45.240  FTP     *   passive-mode data connection from 127.0.0.1:56161
+23:06:45.240  FTP    -->  150 Opening data connection for file list
+23:06:45.240  FTP    <--  150 Opening data connection for file list
+23:06:45.240  FTP     *   sent listing (121 bytes) on the data channel
+23:06:45.240  FTP    <--    -rw-r--r-- 1 ftp ftp        160 Dec 10 00:00 readme.txt
+23:06:45.240  FTP    <--    -rw-r--r-- 1 ftp ftp         93 Dec 10 00:00 router-config.txt
+23:06:45.240  FTP    -->  226 Transfer complete
+23:06:45.240  FTP    <--  226 Transfer complete
+23:06:45.240  FTP     *   === 3. download a file ===
+23:06:45.240  FTP    -->  TYPE I
+23:06:45.240  FTP    <--  TYPE I
+23:06:45.240  FTP    -->  200 Type set to I (BINARY)
+23:06:45.240  FTP    <--  200 Type set to I (BINARY)
+23:06:45.240  FTP    -->  PASV
+23:06:45.240  FTP    <--  PASV
+23:06:45.241  FTP    -->  227 Entering Passive Mode (127,0,0,1,219,98)
+23:06:45.241  FTP     *   data channel waiting on 127.0.0.1:56162
+23:06:45.241  FTP    <--  227 Entering Passive Mode (127,0,0,1,219,98)
+23:06:45.241  FTP     *   data channel will be 127.0.0.1:56162
+23:06:45.241  FTP    -->  RETR readme.txt
+23:06:45.241  FTP    <--  RETR readme.txt
+23:06:45.241  FTP     *   passive-mode data connection from 127.0.0.1:56163
+23:06:45.241  FTP    -->  150 Opening I mode data connection for readme.txt (160 bytes)
+23:06:45.241  FTP    <--  150 Opening I mode data connection for readme.txt (160 bytes)
+23:06:45.241  FTP     *   transferred 160 bytes on the data channel
+23:06:45.241  FTP    -->  226 Transfer complete
+23:06:45.241  FTP    <--  226 Transfer complete
+23:06:45.241  FTP     *   received 160 bytes
+23:06:45.241  FTP    <--    | Computer Network and Communications
+23:06:45.241  FTP    <--    | Application Layer Project
+23:06:45.241  FTP    <--    | 
+23:06:45.241  FTP    <--    | This file is served over FTP by ftp_server.py.
+23:06:45.241  FTP    <--    | It proves the data connection carried real bytes.
+23:06:45.241  FTP     *   === 4. upload a file ===
+23:06:45.241  FTP    -->  PASV
+23:06:45.241  FTP    <--  PASV
+23:06:45.241  FTP    -->  227 Entering Passive Mode (127,0,0,1,219,100)
+23:06:45.241  FTP     *   data channel waiting on 127.0.0.1:56164
+23:06:45.241  FTP    <--  227 Entering Passive Mode (127,0,0,1,219,100)
+23:06:45.242  FTP     *   data channel will be 127.0.0.1:56164
+23:06:45.242  FTP    -->  STOR uploaded_by_client.txt
+23:06:45.242  FTP    <--  STOR uploaded_by_client.txt
+23:06:45.242  FTP     *   passive-mode data connection from 127.0.0.1:56165
+23:06:45.242  FTP    -->  150 Ready to receive file
+23:06:45.242  FTP    <--  150 Ready to receive file
+23:06:45.242  FTP     *   stored 88 bytes into uploaded_by_client.txt
+23:06:45.242  FTP    -->  226 Transfer complete
+23:06:45.242  FTP    <--  226 Transfer complete
+23:06:45.242  FTP     *   uploaded 88 bytes as uploaded_by_client.txt
+23:06:45.242  FTP    -->  PASV
+23:06:45.242  FTP    <--  PASV
+23:06:45.243  FTP    -->  227 Entering Passive Mode (127,0,0,1,219,102)
+23:06:45.243  FTP     *   data channel waiting on 127.0.0.1:56166
+23:06:45.243  FTP    <--  227 Entering Passive Mode (127,0,0,1,219,102)
+23:06:45.243  FTP     *   data channel will be 127.0.0.1:56166
+23:06:45.243  FTP    -->  LIST
+23:06:45.243  FTP    <--  LIST
+23:06:45.243  FTP     *   passive-mode data connection from 127.0.0.1:56167
+23:06:45.243  FTP    -->  150 Opening data connection for file list
+23:06:45.243  FTP    <--  150 Opening data connection for file list
+23:06:45.243  FTP     *   sent listing (190 bytes) on the data channel
+23:06:45.243  FTP    -->  226 Transfer complete
+23:06:45.243  FTP    <--    -rw-r--r-- 1 ftp ftp        160 Dec 10 00:00 readme.txt
+23:06:45.243  FTP    <--    -rw-r--r-- 1 ftp ftp         93 Dec 10 00:00 router-config.txt
+23:06:45.243  FTP    <--    -rw-r--r-- 1 ftp ftp         88 Dec 10 00:00 uploaded_by_client.txt
+23:06:45.243  FTP    <--  226 Transfer complete
+23:06:45.243  FTP     *   === 5. a command that needs no data channel, then quit ===
+23:06:45.243  FTP    -->  NOOP
+23:06:45.243  FTP    <--  NOOP
+23:06:45.243  FTP    -->  200 NOOP ok
+23:06:45.243  FTP    <--  200 NOOP ok
+23:06:45.243  FTP    -->  QUIT
+23:06:45.243  FTP    <--  QUIT
+23:06:45.243  FTP    -->  221 Goodbye
+23:06:45.243  FTP     *   closed 127.0.0.1:56159
+23:06:45.243  FTP    <--  221 Goodbye
+23:06:45.243  FTP     *   === 6. the SAME operations in ACTIVE mode (PORT) ===
+23:06:45.243  FTP     *   in active mode WE listen and the SERVER connects back to us
+23:06:45.244  FTP     *   connection from 127.0.0.1:56168
+23:06:45.244  FTP    -->  220 CNC Application Layer FTP service ready
+23:06:45.244  FTP    <--  220 CNC Application Layer FTP service ready
+23:06:45.244  FTP    -->  USER student
+23:06:45.244  FTP    <--  USER student
+23:06:45.244  FTP    -->  331 User name okay, need password
+23:06:45.244  FTP    <--  331 User name okay, need password
+23:06:45.244  FTP    -->  PASS ********
+23:06:45.244  FTP    <--  PASS ********
+23:06:45.244  FTP    -->  230 User logged in, proceed
+23:06:45.244  FTP    <--  230 User logged in, proceed
+23:06:45.244  FTP    -->  PORT 127,0,0,1,219,105
+23:06:45.244  FTP    <--  PORT 127,0,0,1,219,105
+23:06:45.244  FTP     *   active mode: we will connect out to 127.0.0.1:56169
+23:06:45.244  FTP    -->  200 PORT command successful
+23:06:45.244  FTP    <--  200 PORT command successful
+23:06:45.244  FTP     *   active mode: server will connect back to 127.0.0.1:56169
+23:06:45.244  FTP    -->  LIST
+23:06:45.244  FTP    <--  LIST
+23:06:45.252  FTP     *   active-mode data connection made to 127.0.0.1:56169
+23:06:45.252  FTP    -->  150 Opening data connection for file list
+23:06:45.253  FTP    <--  150 Opening data connection for file list
+23:06:45.253  FTP     *   server connected back from 127.0.0.1:56170
+23:06:45.253  FTP     *   sent listing (190 bytes) on the data channel
+23:06:45.253  FTP    <--    -rw-r--r-- 1 ftp ftp        160 Dec 10 00:00 readme.txt
+23:06:45.253  FTP    <--    -rw-r--r-- 1 ftp ftp         93 Dec 10 00:00 router-config.txt
+23:06:45.253  FTP    <--    -rw-r--r-- 1 ftp ftp         88 Dec 10 00:00 uploaded_by_client.txt
+23:06:45.253  FTP    -->  226 Transfer complete
+23:06:45.254  FTP    <--  226 Transfer complete
+23:06:45.254  FTP    -->  PORT 127,0,0,1,219,107
+23:06:45.254  FTP    <--  PORT 127,0,0,1,219,107
+23:06:45.254  FTP     *   active mode: we will connect out to 127.0.0.1:56171
+23:06:45.254  FTP    <--  200 PORT command successful
+23:06:45.254  FTP     *   active mode: server will connect back to 127.0.0.1:56171
+23:06:45.254  FTP    -->  RETR router-config.txt
+23:06:45.254  FTP    -->  200 PORT command successful
+23:06:45.254  FTP    <--  RETR router-config.txt
+23:06:45.255  FTP     *   active-mode data connection made to 127.0.0.1:56171
+23:06:45.255  FTP    -->  150 Opening A mode data connection for router-config.txt (93 bytes)
+23:06:45.255  FTP    <--  150 Opening A mode data connection for router-config.txt (93 bytes)
+23:06:45.255  FTP     *   server connected back from 127.0.0.1:56172
+23:06:45.255  FTP     *   transferred 93 bytes on the data channel
+23:06:45.255  FTP    -->  226 Transfer complete
+23:06:45.256  FTP    <--  226 Transfer complete
+23:06:45.256  FTP     *   received 93 bytes
+23:06:45.256  FTP    <--    | hostname R1
+23:06:45.256  FTP    <--    | interface gigabitEthernet 0/0
+23:06:45.256  FTP    <--    |  ip address 192.168.1.1 255.255.255.0
+23:06:45.256  FTP    <--    |  no shutdown
+23:06:45.256  FTP    -->  QUIT
+23:06:45.256  FTP    <--  QUIT
+23:06:45.256  FTP    -->  221 Goodbye
+23:06:45.256  FTP    <--  221 Goodbye
+23:06:45.256  FTP     *   closed 127.0.0.1:56168

@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Generated at run time by the demonstrations
+maildir/**/*.eml
+ftproot/uploaded_by_client.txt
+
+# OS
+Thumbs.db
+desktop.ini

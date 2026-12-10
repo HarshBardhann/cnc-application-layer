@@ -1,0 +1,113 @@
+
+======================================================================
+   SMTP  DEMONSTRATION
+======================================================================
+23:06:45.660  SMTP    *   === 1. user1 sends mail to user2 ===
+23:06:45.660  SMTP    *   connection from 127.0.0.1:56176
+23:06:45.661  SMTP   -->  220 cnclab.local ESMTP CNC-AppLayer ready
+23:06:45.661  SMTP   <--  220 cnclab.local ESMTP CNC-AppLayer ready
+23:06:45.661  SMTP   -->  EHLO client.cnclab.local
+23:06:45.661  SMTP   <--  EHLO client.cnclab.local
+23:06:45.661  SMTP   -->  250-cnclab.local greets client.cnclab.local
+23:06:45.661  SMTP   -->  250-SIZE 10485760
+23:06:45.661  SMTP   -->  250-8BITMIME
+23:06:45.662  SMTP   -->  250 HELP
+23:06:45.662  SMTP   <--  250-cnclab.local greets client.cnclab.local
+23:06:45.662  SMTP   <--  250-SIZE 10485760
+23:06:45.662  SMTP   <--  250-8BITMIME
+23:06:45.662  SMTP   <--  250 HELP
+23:06:45.662  SMTP   -->  MAIL FROM:<user1@cnclab.local>
+23:06:45.662  SMTP   <--  MAIL FROM:<user1@cnclab.local>
+23:06:45.662  SMTP   -->  250 2.1.0 Sender <user1@cnclab.local> OK
+23:06:45.662  SMTP   <--  250 2.1.0 Sender <user1@cnclab.local> OK
+23:06:45.662  SMTP   -->  RCPT TO:<user2@cnclab.local>
+23:06:45.662  SMTP   <--  RCPT TO:<user2@cnclab.local>
+23:06:45.662  SMTP   -->  250 2.1.5 Recipient <user2@cnclab.local> OK
+23:06:45.662  SMTP   <--  250 2.1.5 Recipient <user2@cnclab.local> OK
+23:06:45.662  SMTP   -->  DATA
+23:06:45.662  SMTP   <--  DATA
+23:06:45.662  SMTP   -->  354 Start mail input; end with <CRLF>.<CRLF>
+23:06:45.662  SMTP   <--  354 Start mail input; end with <CRLF>.<CRLF>
+23:06:45.663  SMTP   -->  <413 byte message, then the terminating '.'>
+23:06:45.664  SMTP    *   message body received, 413 bytes, 14 lines
+23:06:45.665  SMTP    *   delivered to mailbox user2/ as 1796924205664.eml
+23:06:45.665  SMTP   -->  250 2.0.0 Ok: queued as 1796924205664
+23:06:45.665  SMTP   <--  250 2.0.0 Ok: queued as 1796924205664
+23:06:45.665  SMTP   -->  QUIT
+23:06:45.665  SMTP   <--  QUIT
+23:06:45.665  SMTP   -->  221 2.0.0 Bye
+23:06:45.665  SMTP   <--  221 2.0.0 Bye
+23:06:45.665  SMTP    *   closed 127.0.0.1:56176
+23:06:45.665  SMTP    *   === 2. a second message, and VRFY ===
+23:06:45.666  SMTP    *   connection from 127.0.0.1:56177
+23:06:45.666  SMTP   -->  220 cnclab.local ESMTP CNC-AppLayer ready
+23:06:45.666  SMTP   <--  220 cnclab.local ESMTP CNC-AppLayer ready
+23:06:45.666  SMTP   -->  HELO client
+23:06:45.666  SMTP   <--  HELO client
+23:06:45.667  SMTP   -->  250 cnclab.local
+23:06:45.667  SMTP   <--  250 cnclab.local
+23:06:45.667  SMTP   -->  VRFY user2
+23:06:45.667  SMTP   <--  VRFY user2
+23:06:45.667  SMTP   -->  250 <user2@cnclab.local>
+23:06:45.667  SMTP   <--  250 <user2@cnclab.local>
+23:06:45.667  SMTP   -->  VRFY ghost
+23:06:45.667  SMTP   <--  VRFY ghost
+23:06:45.667  SMTP   -->  550 5.1.1 User unknown
+23:06:45.667  SMTP   <--  550 5.1.1 User unknown
+23:06:45.667  SMTP    *   closed 127.0.0.1:56177
+23:06:45.668  SMTP    *   connection from 127.0.0.1:56178
+23:06:45.668  SMTP   -->  220 cnclab.local ESMTP CNC-AppLayer ready
+23:06:45.668  SMTP   <--  220 cnclab.local ESMTP CNC-AppLayer ready
+23:06:45.668  SMTP   -->  EHLO client.cnclab.local
+23:06:45.668  SMTP   <--  EHLO client.cnclab.local
+23:06:45.668  SMTP   -->  250-cnclab.local greets client.cnclab.local
+23:06:45.668  SMTP   -->  250-SIZE 10485760
+23:06:45.668  SMTP   -->  250-8BITMIME
+23:06:45.668  SMTP   -->  250 HELP
+23:06:45.668  SMTP   <--  250-cnclab.local greets client.cnclab.local
+23:06:45.668  SMTP   <--  250-SIZE 10485760
+23:06:45.668  SMTP   <--  250-8BITMIME
+23:06:45.668  SMTP   <--  250 HELP
+23:06:45.668  SMTP   -->  MAIL FROM:<user2@cnclab.local>
+23:06:45.669  SMTP   <--  MAIL FROM:<user2@cnclab.local>
+23:06:45.669  SMTP   -->  250 2.1.0 Sender <user2@cnclab.local> OK
+23:06:45.669  SMTP   <--  250 2.1.0 Sender <user2@cnclab.local> OK
+23:06:45.669  SMTP   -->  RCPT TO:<user1@cnclab.local>
+23:06:45.669  SMTP   <--  RCPT TO:<user1@cnclab.local>
+23:06:45.669  SMTP   -->  250 2.1.5 Recipient <user1@cnclab.local> OK
+23:06:45.669  SMTP   <--  250 2.1.5 Recipient <user1@cnclab.local> OK
+23:06:45.669  SMTP   -->  DATA
+23:06:45.669  SMTP   <--  DATA
+23:06:45.669  SMTP   -->  354 Start mail input; end with <CRLF>.<CRLF>
+23:06:45.669  SMTP   <--  354 Start mail input; end with <CRLF>.<CRLF>
+23:06:45.669  SMTP   -->  <316 byte message, then the terminating '.'>
+23:06:45.669  SMTP    *   message body received, 316 bytes, 10 lines
+23:06:45.670  SMTP    *   delivered to mailbox user1/ as 1796924205669.eml
+23:06:45.670  SMTP   -->  250 2.0.0 Ok: queued as 1796924205669
+23:06:45.670  SMTP   <--  250 2.0.0 Ok: queued as 1796924205669
+23:06:45.670  SMTP   -->  QUIT
+23:06:45.670  SMTP   <--  QUIT
+23:06:45.670  SMTP   -->  221 2.0.0 Bye
+23:06:45.670  SMTP    *   closed 127.0.0.1:56178
+23:06:45.670  SMTP   <--  221 2.0.0 Bye
+23:06:45.670  SMTP    *   === 3. rejected recipient (550) ===
+23:06:45.670  SMTP    *   connection from 127.0.0.1:56179
+23:06:45.671  SMTP   -->  220 cnclab.local ESMTP CNC-AppLayer ready
+23:06:45.671  SMTP   <--  220 cnclab.local ESMTP CNC-AppLayer ready
+23:06:45.671  SMTP   -->  HELO client
+23:06:45.671  SMTP   <--  HELO client
+23:06:45.671  SMTP   -->  250 cnclab.local
+23:06:45.671  SMTP   <--  250 cnclab.local
+23:06:45.671  SMTP   -->  MAIL FROM:<user1@cnclab.local>
+23:06:45.671  SMTP   <--  MAIL FROM:<user1@cnclab.local>
+23:06:45.671  SMTP   -->  250 2.1.0 Sender <user1@cnclab.local> OK
+23:06:45.671  SMTP   <--  250 2.1.0 Sender <user1@cnclab.local> OK
+23:06:45.671  SMTP   -->  RCPT TO:<nobody@cnclab.local>
+23:06:45.671  SMTP   <--  RCPT TO:<nobody@cnclab.local>
+23:06:45.671  SMTP   -->  550 5.1.1 <nobody@cnclab.local>: no such mailbox here
+23:06:45.671  SMTP   <--  550 5.1.1 <nobody@cnclab.local>: no such mailbox here
+23:06:45.671  SMTP   -->  QUIT
+23:06:45.671  SMTP   <--  QUIT
+23:06:45.671  SMTP   -->  221 2.0.0 Bye
+23:06:45.671  SMTP    *   closed 127.0.0.1:56179
+23:06:45.671  SMTP   <--  221 2.0.0 Bye

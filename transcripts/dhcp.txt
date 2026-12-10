@@ -1,0 +1,205 @@
+
+======================================================================
+   DHCP  DEMONSTRATION
+======================================================================
+23:06:50.957  DHCP    *   === 1. first client performs DORA ===
+23:06:50.957  DHCP    *   DISCOVER bytes on the wire (first 160):
+  0000  01 01 06 00 1e 8d bc 4e 00 00 80 00 00 00 00 00  |.......N........|
+  0010  00 00 00 00 00 00 00 00 00 00 00 00 00 1a 2b 3c  |..............+<|
+  0020  4d 5e 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |M^..............|
+  0030  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0040  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0050  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0060  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0070  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0080  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0090  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+23:06:50.958  DHCP   -->  DHCPDISCOVER (broadcast) from 00:1a:2b:3c:4d:5e (xid 0x1e8dbc4e)
+23:06:50.959  DHCP   <--  DHCPDISCOVER from 00:1a:2b:3c:4d:5e (xid 0x1e8dbc4e)
+23:06:50.959  DHCP    *   decoded packet:
+op=1 (BOOTREQUEST)  htype=1 (Ethernet)  hlen=6
+xid=0x1e8dbc4e  flags=0x8000  (broadcast)
+ciaddr=0.0.0.0  yiaddr=0.0.0.0  siaddr=0.0.0.0  giaddr=0.0.0.0
+chaddr=00:1a:2b:3c:4d:5e
+  option 53  DHCP Message Type        = DHCPDISCOVER
+  option 12  Host Name                = PC0
+  option 55  Parameter Request List   = Subnet Mask, Router, DNS Server, IP Lease Time
+23:06:50.959  DHCP   -->  DHCPOFFER 192.168.50.100 to 00:1a:2b:3c:4d:5e
+23:06:50.959  DHCP    *   offer bytes on the wire (first 160):
+  0000  02 01 06 00 1e 8d bc 4e 00 00 80 00 00 00 00 00  |.......N........|
+  0010  c0 a8 32 64 7f 00 00 01 00 00 00 00 00 1a 2b 3c  |..2d..........+<|
+  0020  4d 5e 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |M^..............|
+  0030  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0040  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0050  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0060  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0070  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0080  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0090  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+23:06:50.960  DHCP   <--  DHCPOFFER  yiaddr=192.168.50.100  server=127.0.0.1
+23:06:50.960  DHCP   -->  DHCPREQUEST for 192.168.50.100 from 00:1a:2b:3c:4d:5e (xid 0x1e8dbc4e)
+23:06:50.961  DHCP   <--  DHCPREQUEST from 00:1a:2b:3c:4d:5e (xid 0x1e8dbc4e)
+23:06:50.961  DHCP    *   decoded packet:
+op=1 (BOOTREQUEST)  htype=1 (Ethernet)  hlen=6
+xid=0x1e8dbc4e  flags=0x8000  (broadcast)
+ciaddr=0.0.0.0  yiaddr=0.0.0.0  siaddr=0.0.0.0  giaddr=0.0.0.0
+chaddr=00:1a:2b:3c:4d:5e
+  option 53  DHCP Message Type        = DHCPREQUEST
+  option 12  Host Name                = PC0
+  option 50  Requested IP             = 192.168.50.100
+  option 54  DHCP Server Identifier   = 127.0.0.1
+23:06:50.961  DHCP   -->  DHCPACK 192.168.50.100 to 00:1a:2b:3c:4d:5e, lease 86400s
+23:06:50.962  DHCP   <--  DHCPACK - lease granted
+23:06:50.962  DHCP    *   --- ipconfig /all equivalent -------------------
+23:06:50.962  DHCP    *      Host Name . . . . . : PC0
+23:06:50.962  DHCP    *      Physical Address. . : 00:1a:2b:3c:4d:5e
+23:06:50.962  DHCP    *      DHCP Enabled. . . . : Yes
+23:06:50.962  DHCP    *      IPv4 Address. . . . : 192.168.50.100
+23:06:50.962  DHCP    *      Subnet Mask . . . . : 255.255.255.0
+23:06:50.962  DHCP    *      Default Gateway . . : 192.168.50.1
+23:06:50.962  DHCP    *      DHCP Server . . . . : 127.0.0.1
+23:06:50.962  DHCP    *      DNS Servers . . . . : 192.168.50.1
+23:06:50.962  DHCP    *      Lease Time. . . . . : 86400 seconds
+23:06:50.962  DHCP    *   -----------------------------------------------
+23:06:50.962  DHCP    *   === 2. a second client gets the NEXT address ===
+23:06:50.963  DHCP    *   DISCOVER bytes on the wire (first 160):
+  0000  01 01 06 00 29 d7 d0 92 00 00 80 00 00 00 00 00  |....)...........|
+  0010  00 00 00 00 00 00 00 00 00 00 00 00 00 1a 2b 3c  |..............+<|
+  0020  4d 5f 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |M_..............|
+  0030  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0040  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0050  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0060  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0070  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0080  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0090  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+23:06:50.963  DHCP   -->  DHCPDISCOVER (broadcast) from 00:1a:2b:3c:4d:5f (xid 0x29d7d092)
+23:06:50.964  DHCP   <--  DHCPDISCOVER from 00:1a:2b:3c:4d:5f (xid 0x29d7d092)
+23:06:50.964  DHCP    *   decoded packet:
+op=1 (BOOTREQUEST)  htype=1 (Ethernet)  hlen=6
+xid=0x29d7d092  flags=0x8000  (broadcast)
+ciaddr=0.0.0.0  yiaddr=0.0.0.0  siaddr=0.0.0.0  giaddr=0.0.0.0
+chaddr=00:1a:2b:3c:4d:5f
+  option 53  DHCP Message Type        = DHCPDISCOVER
+  option 12  Host Name                = PC1
+  option 55  Parameter Request List   = Subnet Mask, Router, DNS Server, IP Lease Time
+23:06:50.964  DHCP   -->  DHCPOFFER 192.168.50.101 to 00:1a:2b:3c:4d:5f
+23:06:50.964  DHCP    *   offer bytes on the wire (first 160):
+  0000  02 01 06 00 29 d7 d0 92 00 00 80 00 00 00 00 00  |....)...........|
+  0010  c0 a8 32 65 7f 00 00 01 00 00 00 00 00 1a 2b 3c  |..2e..........+<|
+  0020  4d 5f 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |M_..............|
+  0030  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0040  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0050  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0060  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0070  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0080  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0090  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+23:06:50.964  DHCP   <--  DHCPOFFER  yiaddr=192.168.50.101  server=127.0.0.1
+23:06:50.964  DHCP   -->  DHCPREQUEST for 192.168.50.101 from 00:1a:2b:3c:4d:5f (xid 0x29d7d092)
+23:06:50.964  DHCP   <--  DHCPREQUEST from 00:1a:2b:3c:4d:5f (xid 0x29d7d092)
+23:06:50.965  DHCP    *   decoded packet:
+op=1 (BOOTREQUEST)  htype=1 (Ethernet)  hlen=6
+xid=0x29d7d092  flags=0x8000  (broadcast)
+ciaddr=0.0.0.0  yiaddr=0.0.0.0  siaddr=0.0.0.0  giaddr=0.0.0.0
+chaddr=00:1a:2b:3c:4d:5f
+  option 53  DHCP Message Type        = DHCPREQUEST
+  option 12  Host Name                = PC1
+  option 50  Requested IP             = 192.168.50.101
+  option 54  DHCP Server Identifier   = 127.0.0.1
+23:06:50.965  DHCP   -->  DHCPACK 192.168.50.101 to 00:1a:2b:3c:4d:5f, lease 86400s
+23:06:50.965  DHCP   <--  DHCPACK - lease granted
+23:06:50.965  DHCP    *   --- ipconfig /all equivalent -------------------
+23:06:50.965  DHCP    *      Host Name . . . . . : PC1
+23:06:50.965  DHCP    *      Physical Address. . : 00:1a:2b:3c:4d:5f
+23:06:50.965  DHCP    *      DHCP Enabled. . . . : Yes
+23:06:50.965  DHCP    *      IPv4 Address. . . . : 192.168.50.101
+23:06:50.965  DHCP    *      Subnet Mask . . . . : 255.255.255.0
+23:06:50.965  DHCP    *      Default Gateway . . : 192.168.50.1
+23:06:50.965  DHCP    *      DHCP Server . . . . : 127.0.0.1
+23:06:50.965  DHCP    *      DNS Servers . . . . : 192.168.50.1
+23:06:50.965  DHCP    *      Lease Time. . . . . : 86400 seconds
+23:06:50.965  DHCP    *   -----------------------------------------------
+23:06:50.965  DHCP    *   === 3. the same client asks again - same lease back ===
+23:06:50.965  DHCP    *   DISCOVER bytes on the wire (first 160):
+  0000  01 01 06 00 c9 de 4a 3e 00 00 80 00 00 00 00 00  |......J>........|
+  0010  00 00 00 00 00 00 00 00 00 00 00 00 00 1a 2b 3c  |..............+<|
+  0020  4d 5e 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |M^..............|
+  0030  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0040  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0050  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0060  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0070  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0080  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0090  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+23:06:50.966  DHCP   -->  DHCPDISCOVER (broadcast) from 00:1a:2b:3c:4d:5e (xid 0xc9de4a3e)
+23:06:50.966  DHCP   <--  DHCPDISCOVER from 00:1a:2b:3c:4d:5e (xid 0xc9de4a3e)
+23:06:50.966  DHCP    *   decoded packet:
+op=1 (BOOTREQUEST)  htype=1 (Ethernet)  hlen=6
+xid=0xc9de4a3e  flags=0x8000  (broadcast)
+ciaddr=0.0.0.0  yiaddr=0.0.0.0  siaddr=0.0.0.0  giaddr=0.0.0.0
+chaddr=00:1a:2b:3c:4d:5e
+  option 53  DHCP Message Type        = DHCPDISCOVER
+  option 12  Host Name                = PC0
+  option 55  Parameter Request List   = Subnet Mask, Router, DNS Server, IP Lease Time
+23:06:50.966  DHCP   -->  DHCPOFFER 192.168.50.100 to 00:1a:2b:3c:4d:5e
+23:06:50.966  DHCP    *   offer bytes on the wire (first 160):
+  0000  02 01 06 00 c9 de 4a 3e 00 00 80 00 00 00 00 00  |......J>........|
+  0010  c0 a8 32 64 7f 00 00 01 00 00 00 00 00 1a 2b 3c  |..2d..........+<|
+  0020  4d 5e 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |M^..............|
+  0030  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0040  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0050  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0060  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0070  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0080  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+  0090  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  |................|
+23:06:50.967  DHCP   <--  DHCPOFFER  yiaddr=192.168.50.100  server=127.0.0.1
+23:06:50.967  DHCP   -->  DHCPREQUEST for 192.168.50.100 from 00:1a:2b:3c:4d:5e (xid 0xc9de4a3e)
+23:06:50.967  DHCP   <--  DHCPREQUEST from 00:1a:2b:3c:4d:5e (xid 0xc9de4a3e)
+23:06:50.967  DHCP    *   decoded packet:
+op=1 (BOOTREQUEST)  htype=1 (Ethernet)  hlen=6
+xid=0xc9de4a3e  flags=0x8000  (broadcast)
+ciaddr=0.0.0.0  yiaddr=0.0.0.0  siaddr=0.0.0.0  giaddr=0.0.0.0
+chaddr=00:1a:2b:3c:4d:5e
+  option 53  DHCP Message Type        = DHCPREQUEST
+  option 12  Host Name                = PC0
+  option 50  Requested IP             = 192.168.50.100
+  option 54  DHCP Server Identifier   = 127.0.0.1
+23:06:50.967  DHCP   -->  DHCPACK 192.168.50.100 to 00:1a:2b:3c:4d:5e, lease 86400s
+23:06:50.967  DHCP   <--  DHCPACK - lease granted
+23:06:50.968  DHCP    *   --- ipconfig /all equivalent -------------------
+23:06:50.968  DHCP    *      Host Name . . . . . : PC0
+23:06:50.968  DHCP    *      Physical Address. . : 00:1a:2b:3c:4d:5e
+23:06:50.968  DHCP    *      DHCP Enabled. . . . : Yes
+23:06:50.968  DHCP    *      IPv4 Address. . . . : 192.168.50.100
+23:06:50.968  DHCP    *      Subnet Mask . . . . : 255.255.255.0
+23:06:50.968  DHCP    *      Default Gateway . . : 192.168.50.1
+23:06:50.968  DHCP    *      DHCP Server . . . . : 127.0.0.1
+23:06:50.968  DHCP    *      DNS Servers . . . . : 192.168.50.1
+23:06:50.968  DHCP    *      Lease Time. . . . . : 86400 seconds
+23:06:50.968  DHCP    *   -----------------------------------------------
+23:06:50.968  DHCP    *   === 4. requesting an address that was never offered -> NAK ===
+23:06:50.968  DHCP   -->  DHCPREQUEST for 192.168.50.200 from 00:aa:bb:cc:dd:ee (xid 0x6d01f1de)
+23:06:50.969  DHCP   <--  DHCPREQUEST from 00:aa:bb:cc:dd:ee (xid 0x6d01f1de)
+23:06:50.969  DHCP    *   decoded packet:
+op=1 (BOOTREQUEST)  htype=1 (Ethernet)  hlen=6
+xid=0x6d01f1de  flags=0x8000  (broadcast)
+ciaddr=0.0.0.0  yiaddr=0.0.0.0  siaddr=0.0.0.0  giaddr=0.0.0.0
+chaddr=00:aa:bb:cc:dd:ee
+  option 53  DHCP Message Type        = DHCPREQUEST
+  option 12  Host Name                = ROGUE
+  option 50  Requested IP             = 192.168.50.200
+  option 54  DHCP Server Identifier   = 127.0.0.1
+23:06:50.969  DHCP   -->  DHCPNAK to 00:aa:bb:cc:dd:ee - 192.168.50.200 was never offered
+23:06:50.969  DHCP    *   === 5. release the first address ===
+23:06:50.969  DHCP   -->  DHCPRELEASE 192.168.50.100 from 00:1a:2b:3c:4d:5e (xid 0x1e8dbc4e)
+23:06:50.970  DHCP   <--  DHCPRELEASE from 00:1a:2b:3c:4d:5e (xid 0x1e8dbc4e)
+23:06:50.970  DHCP    *   decoded packet:
+op=1 (BOOTREQUEST)  htype=1 (Ethernet)  hlen=6
+xid=0x1e8dbc4e  flags=0x8000  (broadcast)
+ciaddr=192.168.50.100  yiaddr=0.0.0.0  siaddr=0.0.0.0  giaddr=0.0.0.0
+chaddr=00:1a:2b:3c:4d:5e
+  option 53  DHCP Message Type        = DHCPRELEASE
+  option 54  DHCP Server Identifier   = 127.0.0.1
+23:06:50.970  DHCP    *   DHCPRELEASE - 192.168.50.100 returned to the pool

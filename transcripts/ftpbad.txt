@@ -1,0 +1,24 @@
+
+======================================================================
+   FTPBAD  DEMONSTRATION
+======================================================================
+23:06:45.457  FTP     *   === authentication failure (530) ===
+23:06:45.458  FTP     *   connection from 127.0.0.1:56174
+23:06:45.458  FTP    -->  220 CNC Application Layer FTP service ready
+23:06:45.458  FTP    <--  220 CNC Application Layer FTP service ready
+23:06:45.458  FTP    -->  USER student
+23:06:45.458  FTP    <--  USER student
+23:06:45.458  FTP    -->  331 User name okay, need password
+23:06:45.458  FTP    <--  331 User name okay, need password
+23:06:45.458  FTP    -->  PASS ********
+23:06:45.459  FTP    <--  PASS ********
+23:06:45.459  FTP    -->  530 Login incorrect
+23:06:45.459  FTP    <--  530 Login incorrect
+23:06:45.459  FTP    -->  LIST
+23:06:45.459  FTP    <--  LIST
+23:06:45.459  FTP    -->  530 Please login with USER and PASS
+23:06:45.459  FTP    <--  530 Please login with USER and PASS
+23:06:45.459  FTP    -->  QUIT
+23:06:45.459  FTP    <--  QUIT
+23:06:45.459  FTP    -->  221 Goodbye
+23:06:45.459  FTP    <--  221 Goodbye

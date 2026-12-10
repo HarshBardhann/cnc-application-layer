@@ -1,0 +1,141 @@
+
+======================================================================
+   HTTP  DEMONSTRATION
+======================================================================
+23:06:44.827  HTTP    *   === 1. GET an existing page ===
+23:06:44.828  HTTP   -->  GET /index.html HTTP/1.1
+23:06:44.828  HTTP   -->  Host: 127.0.0.1:8080
+23:06:44.828  HTTP   -->  User-Agent: CNC-AppLayer-Client/1.0
+23:06:44.828  HTTP   -->  Accept: */*
+23:06:44.828  HTTP   -->  Connection: close
+23:06:44.828  HTTP    *   connection from 127.0.0.1:56154
+23:06:44.828  HTTP   <--  GET /index.html HTTP/1.1
+23:06:44.828  HTTP   <--  Host: 127.0.0.1:8080
+23:06:44.829  HTTP   <--  User-Agent: CNC-AppLayer-Client/1.0
+23:06:44.829  HTTP   <--  Accept: */*
+23:06:44.829  HTTP   <--  Connection: close
+23:06:44.829  HTTP   -->  HTTP/1.1 200 OK
+23:06:44.829  HTTP   -->  Date: Thu, 10 Dec 2026 17:36:44 GMT
+23:06:44.829  HTTP   -->  Server: CNC-AppLayer/1.0 (Python sockets)
+23:06:44.829  HTTP   -->  Content-Type: text/html
+23:06:44.829  HTTP   -->  Content-Length: 979
+23:06:44.829  HTTP   -->  Connection: close
+23:06:44.829  HTTP   -->  <979 byte body>
+23:06:44.829  HTTP    *   closed 127.0.0.1:56154
+23:06:44.830  HTTP    *   first bytes of the response on the wire:
+  0000  48 54 54 50 2f 31 2e 31 20 32 30 30 20 4f 4b 0d  |HTTP/1.1 200 OK.|
+  0010  0a 44 61 74 65 3a 20 54 68 75 2c 20 31 30 20 44  |.Date: Thu, 10 D|
+  0020  65 63 20 32 30 32 36 20 31 37 3a 33 36 3a 34 34  |ec 2026 17:36:44|
+  0030  20 47 4d 54 0d 0a 53 65 72 76 65 72 3a 20 43 4e  | GMT..Server: CN|
+  0040  43 2d 41 70 70 4c 61 79 65 72 2f 31 2e 30 20 28  |C-AppLayer/1.0 (|
+  0050  50 79 74 68 6f 6e 20 73 6f 63 6b 65 74 73 29 0d  |Python sockets).|
+  0060  0a 43 6f 6e 74 65 6e 74 2d 54 79 70 65 3a 20 74  |.Content-Type: t|
+  0070  65 78 74 2f 68 74 6d 6c 0d 0a 43 6f 6e 74 65 6e  |ext/html..Conten|
+  0080  74 2d 4c 65 6e 67 74 68 3a 20 39 37 39 0d 0a 43  |t-Length: 979..C|
+  0090  6f 6e 6e 65 63 74 69 6f 6e 3a 20 63 6c 6f 73 65  |onnection: close|
+23:06:44.830  HTTP   <--  HTTP/1.1 200 OK
+23:06:44.830  HTTP   <--  Date: Thu, 10 Dec 2026 17:36:44 GMT
+23:06:44.830  HTTP   <--  Server: CNC-AppLayer/1.0 (Python sockets)
+23:06:44.830  HTTP   <--  Content-Type: text/html
+23:06:44.830  HTTP   <--  Content-Length: 979
+23:06:44.830  HTTP   <--  Connection: close
+23:06:44.830  HTTP    *   body: 979 bytes
+23:06:44.830  HTTP   <--  <!DOCTYPE html>
+23:06:44.830  HTTP   <--  <html lang="en">
+23:06:44.830  HTTP   <--  <head>
+23:06:44.830  HTTP   <--  <meta charset="utf-8">
+23:06:44.830  HTTP   <--  <title>CNC Application Layer Project</title>
+23:06:44.830  HTTP   <--  <link rel="stylesheet" href="/style.css">
+23:06:44.830  HTTP   <--  </head>
+23:06:44.830  HTTP   <--  <body>
+23:06:44.830  HTTP   <--  <h1>Application Layer &mdash; Live Demonstration Server</h1>
+23:06:44.830  HTTP   <--  <p>This page was served by <b>http_server.py</b>, an HTTP/1.1 origin serve
+23:06:44.830  HTTP    *   === 2. GET a page that does not exist (404) ===
+23:06:44.830  HTTP   -->  GET /missing.html HTTP/1.1
+23:06:44.830  HTTP   -->  Host: 127.0.0.1:8080
+23:06:44.830  HTTP   -->  User-Agent: CNC-AppLayer-Client/1.0
+23:06:44.830  HTTP   -->  Accept: */*
+23:06:44.830  HTTP   -->  Connection: close
+23:06:44.830  HTTP    *   connection from 127.0.0.1:56155
+23:06:44.831  HTTP   <--  GET /missing.html HTTP/1.1
+23:06:44.831  HTTP   <--  Host: 127.0.0.1:8080
+23:06:44.831  HTTP   <--  User-Agent: CNC-AppLayer-Client/1.0
+23:06:44.831  HTTP   <--  Accept: */*
+23:06:44.831  HTTP   <--  Connection: close
+23:06:44.831  HTTP   -->  HTTP/1.1 404 Not Found
+23:06:44.831  HTTP   -->  Date: Thu, 10 Dec 2026 17:36:44 GMT
+23:06:44.831  HTTP   -->  Server: CNC-AppLayer/1.0 (Python sockets)
+23:06:44.831  HTTP   -->  Content-Type: text/html
+23:06:44.831  HTTP   -->  Content-Length: 83
+23:06:44.831  HTTP   -->  Connection: close
+23:06:44.831  HTTP   -->  <83 byte body>
+23:06:44.831  HTTP    *   closed 127.0.0.1:56155
+23:06:44.831  HTTP   <--  HTTP/1.1 404 Not Found
+23:06:44.831  HTTP   <--  Date: Thu, 10 Dec 2026 17:36:44 GMT
+23:06:44.831  HTTP   <--  Server: CNC-AppLayer/1.0 (Python sockets)
+23:06:44.831  HTTP   <--  Content-Type: text/html
+23:06:44.831  HTTP   <--  Content-Length: 83
+23:06:44.831  HTTP   <--  Connection: close
+23:06:44.831  HTTP    *   body: 83 bytes
+23:06:44.831  HTTP   <--  <html><body><h1>404 Not Found</h1>/missing.html is not on this server</body></html>
+23:06:44.831  HTTP    *   === 3. HEAD - headers only, no body ===
+23:06:44.831  HTTP   -->  HEAD /index.html HTTP/1.1
+23:06:44.831  HTTP   -->  Host: 127.0.0.1:8080
+23:06:44.831  HTTP   -->  User-Agent: CNC-AppLayer-Client/1.0
+23:06:44.831  HTTP   -->  Accept: */*
+23:06:44.831  HTTP   -->  Connection: close
+23:06:44.831  HTTP    *   connection from 127.0.0.1:56156
+23:06:44.831  HTTP   <--  HEAD /index.html HTTP/1.1
+23:06:44.831  HTTP   <--  Host: 127.0.0.1:8080
+23:06:44.831  HTTP   <--  User-Agent: CNC-AppLayer-Client/1.0
+23:06:44.831  HTTP   <--  Accept: */*
+23:06:44.831  HTTP   <--  Connection: close
+23:06:44.832  HTTP   -->  HTTP/1.1 200 OK
+23:06:44.832  HTTP   -->  Date: Thu, 10 Dec 2026 17:36:44 GMT
+23:06:44.832  HTTP   -->  Server: CNC-AppLayer/1.0 (Python sockets)
+23:06:44.832  HTTP   -->  Content-Type: text/html
+23:06:44.832  HTTP   -->  Content-Length: 979
+23:06:44.832  HTTP   -->  Connection: close
+23:06:44.832  HTTP   -->  <979 byte body>
+23:06:44.832  HTTP    *   closed 127.0.0.1:56156
+23:06:44.832  HTTP   <--  HTTP/1.1 200 OK
+23:06:44.832  HTTP   <--  Date: Thu, 10 Dec 2026 17:36:44 GMT
+23:06:44.832  HTTP   <--  Server: CNC-AppLayer/1.0 (Python sockets)
+23:06:44.832  HTTP   <--  Content-Type: text/html
+23:06:44.832  HTTP   <--  Content-Length: 979
+23:06:44.832  HTTP   <--  Connection: close
+23:06:44.832  HTTP    *   body: 0 bytes
+23:06:44.832  HTTP    *   === 4. POST a form ===
+23:06:44.832  HTTP   -->  POST /submit HTTP/1.1
+23:06:44.832  HTTP   -->  Host: 127.0.0.1:8080
+23:06:44.832  HTTP   -->  User-Agent: CNC-AppLayer-Client/1.0
+23:06:44.832  HTTP   -->  Accept: */*
+23:06:44.832  HTTP   -->  Content-Type: application/x-www-form-urlencoded
+23:06:44.832  HTTP   -->  Content-Length: 42
+23:06:44.832  HTTP   -->  Connection: close
+23:06:44.832  HTTP   -->  name=Harsh&roll=24bcs026&layer=application
+23:06:44.832  HTTP    *   connection from 127.0.0.1:56157
+23:06:44.832  HTTP   <--  POST /submit HTTP/1.1
+23:06:44.832  HTTP   <--  Host: 127.0.0.1:8080
+23:06:44.832  HTTP   <--  User-Agent: CNC-AppLayer-Client/1.0
+23:06:44.832  HTTP   <--  Accept: */*
+23:06:44.832  HTTP   <--  Content-Type: application/x-www-form-urlencoded
+23:06:44.832  HTTP   <--  Content-Length: 42
+23:06:44.832  HTTP   <--  Connection: close
+23:06:44.832  HTTP    *   POST body parsed: {'name': ['Harsh'], 'roll': ['24bcs026'], 'layer': ['application']}
+23:06:44.832  HTTP   -->  HTTP/1.1 201 Created
+23:06:44.832  HTTP   -->  Date: Thu, 10 Dec 2026 17:36:44 GMT
+23:06:44.832  HTTP   -->  Server: CNC-AppLayer/1.0 (Python sockets)
+23:06:44.832  HTTP   -->  Content-Type: text/html
+23:06:44.832  HTTP   -->  Content-Length: 192
+23:06:44.832  HTTP   -->  Connection: close
+23:06:44.832  HTTP   -->  <192 byte body>
+23:06:44.832  HTTP    *   closed 127.0.0.1:56157
+23:06:44.832  HTTP   <--  HTTP/1.1 201 Created
+23:06:44.832  HTTP   <--  Date: Thu, 10 Dec 2026 17:36:44 GMT
+23:06:44.832  HTTP   <--  Server: CNC-AppLayer/1.0 (Python sockets)
+23:06:44.832  HTTP   <--  Content-Type: text/html
+23:06:44.832  HTTP   <--  Content-Length: 192
+23:06:44.832  HTTP   <--  Connection: close
+23:06:44.832  HTTP    *   body: 192 bytes
+23:06:44.832  HTTP   <--  <html><body><h1>201 Created</h1><p>Server received your form at /submit</p><ul><li><b>name</b> = Harsh</li><li><b>roll</b> = 24bcs026</li><li><b>layer</b> = application</li></ul></body></html>
