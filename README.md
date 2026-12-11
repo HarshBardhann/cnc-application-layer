@@ -1,4 +1,4 @@
-# NetLayer Lab V2.0
+# Application Layer Lab 
 
 **Application Layer Protocol Studio | Computer Network and Communications**
 
