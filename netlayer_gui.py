@@ -27,7 +27,7 @@ class App(ctk.CTk):
         self.workspace_results=queue.Queue(); self.results=queue.Queue(); self.cursor=0; self.events=deque(maxlen=10000)
         self.selected=tk.StringVar(value='ALL'); self.filter=tk.StringVar(value='ALL')
         self.grid_columnconfigure(1,weight=1); self.grid_rowconfigure(0,weight=1)
-        side=ctk.CTkFrame(self,width=205,fg_color='#111c30',corner_radius=0); side.grid(row=0,column=0,sticky='ns'); side.grid_propagate(False)
+        side=ctk.CTkScrollableFrame(self,width=205,fg_color='#111c30',corner_radius=0); side.grid(row=0,column=0,sticky='ns')
         ctk.CTkLabel(side,text='NETLAYER',font=('Segoe UI',25,'bold'),text_color='#38bdf8').pack(pady=(25,0))
         ctk.CTkLabel(side,text='APPLICATION LAYER STUDIO',font=('Segoe UI',10)).pack(pady=(0,25))
         for name in ['ALL']+[n for n,_ in run_all.DEMOS]+['HTTPS','FTPS','SSH','IMAP','IMAPS']:
@@ -178,7 +178,7 @@ class App(ctk.CTk):
                 value=self.secure.https(action,av,bv) if name=='HTTPS' else self.secure.ftps(action,av,bv,filename,path)
                 self.workspace_results.put((result,value))
             self.task(work)
-        ctk.CTkButton(self.workspace,text='Execute verified TLS operation',command=execute).pack(pady=5)
+        ctk.CTkButton(self.workspace,text='Execute the selected protocol operation',command=execute).pack(pady=5)
     def build_extra_workspace(self,name):
         self.workspace.pack(fill='x',pady=5,before=self.tools)
         row=ctk.CTkFrame(self.workspace); row.pack(fill='x',padx=8,pady=5)
@@ -212,7 +212,7 @@ class App(ctk.CTk):
     def run(self):
         selected=self.selected.get()
         if selected in ("HTTPS","FTPS","SSH","IMAP","IMAPS"):
-            messagebox.showinfo("TLS laboratory","Use Execute verified TLS operation in the workspace."); return
+            messagebox.showinfo("TLS laboratory","Use Execute the selected protocol operation in the workspace."); return
         def work():
             self.start_impl()
             for name,fn in run_all.DEMOS:

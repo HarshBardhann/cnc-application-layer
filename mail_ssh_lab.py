@@ -1,4 +1,5 @@
 """Read-only IMAP subset and SSH fixed-command laboratory, loopback only."""
+import time
 import socketserver, ssl, threading, shlex, re, imaplib, tempfile, datetime, ipaddress, socket
 from pathlib import Path
 import common, config
@@ -63,7 +64,11 @@ class SSHHandler(socketserver.BaseRequestHandler):
         try:
             t.add_server_key(self.server.key);t.start_server(server=Auth());ch=t.accept(8)
             if ch is not None and event.wait(8):
-                cmd=result[0];common.log('SSH','RX',cmd);ch.sendall(commands.get(cmd,'Unsupported simulated command').encode());ch.send_exit_status(0 if cmd in commands else 1);ch.shutdown_write();ch.close();common.log('SSH','TX','Encrypted command response')
+                cmd=result[0];common.log('SSH','RX',cmd);ch.sendall(commands.get(cmd,'Unsupported simulated command').encode());ch.send_exit_status(0 if cmd in commands else 1);ch.shutdown_write();common.log('SSH','TX','Encrypted command response')
+                deadline=time.monotonic()+5
+                while t.is_active() and not ch.closed and time.monotonic()<deadline:
+                    time.sleep(0.05)
+                ch.close()
         finally:t.close()
 
 class ExtraLab:
@@ -88,7 +93,7 @@ class ExtraLab:
         if proto=='SSH':
             import paramiko
             with paramiko.SSHClient() as c:
-                c.get_host_keys().add('[127.0.0.1]:2222',self.key.get_name(),self.key);c.set_missing_host_key_policy(paramiko.RejectPolicy());c.connect('127.0.0.1',2222,username=user,password=pw,look_for_keys=False,allow_agent=False,timeout=8,auth_timeout=8,banner_timeout=8);_,out,_=c.exec_command(arg,timeout=8);return 'Verified SSH host key | '+c.get_transport().remote_cipher+'\n'+out.read().decode(errors='replace')
+                c.get_host_keys().add('[127.0.0.1]:2222',self.key.get_name(),self.key);c.set_missing_host_key_policy(paramiko.RejectPolicy());c.connect('127.0.0.1',2222,username=user,password=pw,look_for_keys=False,allow_agent=False,timeout=8,auth_timeout=8,banner_timeout=8);_,out,_=c.exec_command(arg,timeout=8);cipher=c.get_transport().remote_cipher;data=out.read();status=out.channel.recv_exit_status();out.channel.close();return 'Verified SSH host key | '+cipher+'\nExit status: '+str(status)+'\n'+data.decode(errors='replace')
         with (imaplib.IMAP4_SSL('127.0.0.1',1993,ssl_context=self.context,timeout=8) if proto=='IMAPS' else imaplib.IMAP4('127.0.0.1',1143,timeout=8)) as c:
             security='Verified TLS '+c.sock.version()+' / '+c.sock.cipher()[0] if proto=='IMAPS' else 'Plaintext IMAP (lab only)';c.login(user,pw);c.select('INBOX',readonly=True);_,ids=c.search(None,'ALL')
             if op=='List':return security+'\nMessage numbers: '+ids[0].decode()
