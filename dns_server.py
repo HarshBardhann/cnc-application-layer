@@ -60,7 +60,8 @@ class DNSServer:
                     rcode = 3                       # NXDOMAIN
                 break
             rtype, value = rec
-            answers.append((name, rtype, value))
+            if rtype == "CNAME" or dm.TYPE[rtype] == qtype:
+                answers.append((name, rtype, value))
             if rtype == "CNAME" and qtype == dm.TYPE["A"]:
                 name = value                        # resolve the target too
                 continue

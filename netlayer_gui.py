@@ -8,6 +8,7 @@ from tkinter import filedialog, messagebox
 from collections import deque, Counter
 import customtkinter as ctk
 import common, config, run_all
+import interactive_clients as ic
 
 ctk.set_appearance_mode('dark')
 ctk.set_default_color_theme('blue')
@@ -19,7 +20,7 @@ class App(ctk.CTk):
         self.geometry('1200x760'); self.minsize(900,600)
         self.configure(fg_color='#0b1220')
         self.servers=[]; self.busy=False; self.closing=False
-        self.results=queue.Queue(); self.cursor=0; self.events=deque(maxlen=10000)
+        self.workspace_results=queue.Queue(); self.results=queue.Queue(); self.cursor=0; self.events=deque(maxlen=10000)
         self.selected=tk.StringVar(value='ALL'); self.filter=tk.StringVar(value='ALL')
         self.grid_columnconfigure(1,weight=1); self.grid_rowconfigure(0,weight=1)
         side=ctk.CTkFrame(self,width=205,fg_color='#111c30',corner_radius=0); side.grid(row=0,column=0,sticky='ns'); side.grid_propagate(False)
@@ -41,7 +42,8 @@ class App(ctk.CTk):
         for label,cmd in [('Start servers',self.start),('Run selected',self.run),('Stop servers',self.stop)]:
             b=ctk.CTkButton(controls,text=label,command=cmd,width=125); b.pack(side='left',padx=4); self.buttons.append(b)
         self.status=ctk.CTkLabel(controls,text='Idle',text_color='#94a3b8'); self.status.pack(side='right',padx=5)
-        tools=ctk.CTkFrame(body,fg_color='transparent'); tools.pack(fill='x',pady=(12,5))
+        self.workspace=ctk.CTkFrame(body,fg_color="#17263d")
+        self.tools=tools=ctk.CTkFrame(body,fg_color='transparent'); tools.pack(fill='x',pady=(12,5))
         ctk.CTkLabel(tools,text='LIVE APPLICATION EVENTS',font=('Segoe UI',14,'bold')).pack(side='left')
         ctk.CTkButton(tools,text='Export CSV',width=90,command=self.export).pack(side='right',padx=4)
         ctk.CTkButton(tools,text='Clear view',width=85,command=self.clear).pack(side='right',padx=4)
@@ -53,7 +55,28 @@ class App(ctk.CTk):
         self.selected.set(name); self.heading.configure(text='Network overview' if name=='ALL' else name+' laboratory')
         key='FTP' if name=='FTPBAD' else name
         self.filter.set(key); self.redraw()
+        self.build_workspace(name)
         self.description.configure(text='All local protocol demonstrations' if name=='ALL' else 'Run the existing '+name+' socket demonstration')
+    def build_workspace(self,name):
+        self.workspace.pack_forget()
+        for child in self.workspace.winfo_children(): child.destroy()
+        if name not in ('HTTP','DNS'): return
+        self.workspace.pack(fill='x',pady=5,before=self.tools)
+        bar=ctk.CTkFrame(self.workspace,fg_color='transparent'); bar.pack(fill='x',padx=8,pady=6)
+        kind=ctk.CTkOptionMenu(bar,values=['GET','POST','HEAD'] if name=='HTTP' else ['A','CNAME'],width=90); kind.pack(side='left',padx=4)
+        target=ctk.CTkEntry(bar); target.pack(side='left',fill='x',expand=True,padx=4); target.insert(0,'/index.html' if name=='HTTP' else 'www.cnclab.local')
+        body=ctk.CTkEntry(self.workspace,placeholder_text='POST form body (key=value)')
+        if name=='HTTP': body.pack(fill='x',padx=12,pady=3)
+        result=ctk.CTkTextbox(self.workspace,height=135,font=('Consolas',12)); result.pack(fill='x',padx=12,pady=(3,8))
+        def send():
+            if self.busy: return
+            k,t,b=kind.get(),target.get(),body.get()
+            def work():
+                self.start_impl()
+                value=ic.http_request(k,t,b) if name=='HTTP' else ic.dns_lookup(t,k)
+                self.workspace_results.put((result,value))
+            self.task(work)
+        ctk.CTkButton(bar,text='Send request' if name=='HTTP' else 'Resolve',command=send,width=110).pack(side='left',padx=4)
     def task(self,fn):
         if self.busy:return
         self.busy=True; self.status.configure(text='Working...')
@@ -89,6 +112,10 @@ class App(ctk.CTk):
         self.log.configure(state='normal'); self.log.delete('1.0','end'); self.log.configure(state='disabled'); self.append(self.events)
     def clear(self):self.events.clear(); self.redraw()
     def poll(self):
+        while not self.workspace_results.empty():
+            widget,value=self.workspace_results.get_nowait()
+            if widget.winfo_exists():
+                widget.delete("1.0","end"); widget.insert("1.0",value)
         new=common.get_events(after_id=self.cursor)
         if new:
             self.cursor=new[-1]['id']; full=len(self.events)+len(new)>self.events.maxlen; self.events.extend(new)
