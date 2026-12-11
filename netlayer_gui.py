@@ -11,6 +11,7 @@ import common, config, run_all
 import interactive_clients as ic
 from secure_lab import SecureLab
 from mail_ssh_lab import ExtraLab
+from visual_lab import open_visualizer
 
 ctk.set_appearance_mode('dark')
 ctk.set_default_color_theme('blue')
@@ -43,6 +44,7 @@ class App(ctk.CTk):
         self.buttons=[]
         for label,cmd in [('Start servers',self.start),('Run selected',self.run),('Stop servers',self.stop)]:
             b=ctk.CTkButton(controls,text=label,command=cmd,width=125); b.pack(side='left',padx=4); self.buttons.append(b)
+        ctk.CTkButton(controls,text='Network analysis',width=130,command=lambda:open_visualizer(self)).pack(side='left',padx=4)
         self.status=ctk.CTkLabel(controls,text='Idle',text_color='#94a3b8'); self.status.pack(side='right',padx=5)
         self.workspace=ctk.CTkFrame(body,fg_color="#17263d")
         self.tools=tools=ctk.CTkFrame(body,fg_color='transparent'); tools.pack(fill='x',pady=(12,5))
