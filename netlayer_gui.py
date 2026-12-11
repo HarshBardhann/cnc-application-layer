@@ -60,6 +60,8 @@ class App(ctk.CTk):
     def build_workspace(self,name):
         self.workspace.pack_forget()
         for child in self.workspace.winfo_children(): child.destroy()
+        if name in ('TELNET','DHCP'):
+            self.build_address_workspace(name); return
         if name in ('FTP','SMTP','POP3'):
             self.build_transfer_workspace(name); return
         if name not in ('HTTP','DNS'): return
@@ -117,6 +119,31 @@ class App(ctk.CTk):
                 self.start_impl(); self.workspace_results.put((result,fn()))
             self.task(work)
         ctk.CTkButton(self.workspace,text='Send email' if name=='SMTP' else 'Execute operation',command=send).pack(anchor='e',padx=12,pady=4)
+    def build_address_workspace(self,name):
+        self.workspace.pack(fill='x',pady=5,before=self.tools)
+        row=ctk.CTkFrame(self.workspace,fg_color='transparent'); row.pack(fill='x',padx=8,pady=4)
+        def entry(label,value,secret=False):
+            f=ctk.CTkFrame(row,fg_color='transparent'); f.pack(side='left',fill='x',expand=True,padx=3)
+            ctk.CTkLabel(f,text=label).pack(anchor='w')
+            e=ctk.CTkEntry(f,show='*' if secret else ''); e.pack(fill='x'); e.insert(0,value); return e
+        if name=='TELNET':
+            a=entry('Username','admin'); b=entry('Password','cisco123',True)
+            commands=ctk.CTkTextbox(self.workspace,height=65); commands.pack(fill='x',padx=12); commands.insert('1.0','show ip interface brief\nenable\nshow run')
+        else:
+            a=entry('MAC address','00:1a:2b:3c:4d:60'); b=entry('Hostname','PC2'); ip=entry('IP to release','192.168.50.100')
+            action=ctk.CTkOptionMenu(self.workspace,values=['Obtain','Release']); action.pack(anchor='w',padx=12)
+        result=ctk.CTkTextbox(self.workspace,height=115,font=('Consolas',12)); result.pack(fill='x',padx=12,pady=4)
+        def execute():
+            if self.busy:return
+            av,bv=a.get(),b.get()
+            if name=='TELNET':
+                cmd=commands.get('1.0','end-1c'); fn=lambda:ic.telnet_commands(av,bv,cmd)
+            else:
+                op,addr=action.get(),ip.get(); fn=lambda:ic.dhcp_operation(op,av,bv,addr)
+            def work():
+                self.start_impl(); self.workspace_results.put((result,fn()))
+            self.task(work)
+        ctk.CTkButton(self.workspace,text='Run commands' if name=='TELNET' else 'Execute DHCP',command=execute).pack(anchor='e',padx=12,pady=4)
     def task(self,fn):
         if self.busy:return
         self.busy=True; self.status.configure(text='Working...')

@@ -96,3 +96,38 @@ def pop3_operation(action,user,password,number):
         n=int(number)
         if n<1: raise ValueError('Message number must be positive')
         _,lines,size=p.retr(n); return f'{size} bytes\n\n'+b'\n'.join(lines).decode('utf-8','replace')
+
+
+def telnet_commands(username, password, commands):
+    import socket, telnet_client as tc, config
+    if any('\r' in v or '\n' in v for v in (username,password)):
+        raise ValueError('Invalid credentials')
+    lines=[x.strip() for x in commands.splitlines() if x.strip()]
+    if len(lines)>12 or any(len(x)>256 for x in lines):
+        raise ValueError('Maximum 12 commands, 256 characters each')
+    output=[]
+    with socket.create_connection((config.HOST,config.port('TELNET')),timeout=3) as s:
+        def read(wait=.4):
+            data=tc.read(s,wait); tc.show(data); text=data.decode('ascii','replace'); output.append(text); return text
+        def send(value): s.sendall(value.encode('ascii')+b'\r\n')
+        read(.6); send(username); read(); send(password)
+        if not read().strip().endswith(('R1>','R1#')): raise ValueError('Telnet authentication failed')
+        for cmd in lines:
+            send(cmd); text=read()
+            if cmd.lower() in ('exit','logout') or 'Connection closed' in text: break
+        else: send('exit'); read()
+    return '\n'.join(output)
+
+
+def dhcp_operation(action, mac, hostname, ip=''):
+    import re, ipaddress, dhcp_client
+    if not re.fullmatch(r'[0-9a-fA-F]{2}(?::[0-9a-fA-F]{2}){5}',mac): raise ValueError('Use MAC format 00:1a:2b:3c:4d:60')
+    if not re.fullmatch(r'[A-Za-z0-9-]{1,63}',hostname): raise ValueError('Invalid hostname')
+    c=dhcp_client.DHCPClient(mac.lower(),hostname)
+    try:
+        if action=='Release':
+            c.release(str(ipaddress.IPv4Address(ip))); return 'DHCPRELEASE sent (no acknowledgement expected).'
+        lease=c.obtain()
+        if not lease: raise RuntimeError('No lease granted')
+        return '\n'.join(f'{k}: {v}' for k,v in lease.items())
+    finally: c.close()
