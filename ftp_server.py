@@ -82,7 +82,7 @@ class FTPServer(TCPServer):
 
             elif cmd == "CWD":
                 target = self._resolve(arg)
-                if os.path.isdir(target):
+                if target and os.path.isdir(target):
                     state["cwd"] = "/" + os.path.relpath(target, config.FTPROOT).replace("\\", "/")
                     state["cwd"] = state["cwd"].replace("/.", "")
                     send_line(conn, "FTP", "250 Directory changed")
@@ -108,6 +108,8 @@ class FTPServer(TCPServer):
                     n = [int(x) for x in arg.split(",")]
                     dip = ".".join(str(x) for x in n[:4])
                     dport = (n[4] << 8) + n[5]
+                    if len(n) != 6 or any(not 0 <= x <= 255 for x in n) or dip != addr[0] or dport < 1024:
+                        raise ValueError
                 except (ValueError, IndexError):
                     send_line(conn, "FTP", "501 Syntax error in PORT argument")
                     continue
@@ -137,7 +139,7 @@ class FTPServer(TCPServer):
 
             elif cmd == "RETR":
                 path = self._resolve(arg)
-                if not os.path.isfile(path):
+                if not path or not os.path.isfile(path):
                     send_line(conn, "FTP", "550 File not found")
                     continue
                 data = self._accept_data(conn, state)
@@ -160,6 +162,10 @@ class FTPServer(TCPServer):
                 send_line(conn, "FTP", "226 Transfer complete")
 
             elif cmd == "STOR":
+                path = self._resolve(arg)
+                if not path or not os.path.isdir(os.path.dirname(path)) or os.path.isdir(path):
+                    send_line(conn, "FTP", "550 Invalid destination")
+                    continue
                 data = self._accept_data(conn, state)
                 if not data:
                     continue
@@ -179,7 +185,7 @@ class FTPServer(TCPServer):
 
             elif cmd == "SIZE":
                 path = self._resolve(arg)
-                if os.path.isfile(path):
+                if path and os.path.isfile(path):
                     send_line(conn, "FTP", f"213 {os.path.getsize(path)}")
                 else:
                     send_line(conn, "FTP", "550 File not found")
@@ -194,9 +200,13 @@ class FTPServer(TCPServer):
     def _resolve(self, arg):
         """Join the argument to the ftp root, refusing to escape it."""
         rel = arg.lstrip("/\\") if arg else ""
-        full = os.path.normpath(os.path.join(config.FTPROOT, rel))
-        if not full.startswith(os.path.normpath(config.FTPROOT)):
-            return config.FTPROOT
+        root = os.path.realpath(config.FTPROOT)
+        full = os.path.realpath(os.path.join(root, rel))
+        try:
+            if os.path.commonpath([root, full]) != root:
+                return None
+        except ValueError:
+            return None
         return full
 
     def _accept_data(self, conn, state):

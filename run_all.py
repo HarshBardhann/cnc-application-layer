@@ -43,19 +43,6 @@ DEMOS = [
 ]
 
 
-class Tee(io.TextIOBase):
-    """Write to the console and to a capture buffer at the same time."""
-    def __init__(self, real, buf):
-        self.real, self.buf = real, buf
-
-    def write(self, s):
-        self.real.write(s)
-        self.buf.write(s)
-        return len(s)
-
-    def flush(self):
-        self.real.flush()
-
 
 def clean_state():
     """Reset mailboxes and uploaded files so every run starts identically."""
@@ -70,8 +57,15 @@ def clean_state():
 def start_servers():
     servers = [HTTPServer(), DNSServer(), FTPServer(), SMTPServer(),
                POP3Server(), TelnetServer(), DHCPServer()]
-    for s in servers:
-        s.start()
+    started = []
+    try:
+        for s in servers:
+            started.append(s)
+            s.start()
+    except Exception:
+        for s in reversed(started):
+            s.stop()
+        raise
     time.sleep(0.6)
     return servers
 
@@ -79,7 +73,8 @@ def start_servers():
 def main():
     args = [a.lower() for a in sys.argv[1:]]
     common.ensure_dirs()
-    clean_state()
+    if "--reset-demo" in args:
+        clean_state()
     print(BANNER)
 
     print("Ports in use (real IANA port in brackets):")
@@ -110,11 +105,11 @@ def main():
         print(header)
         combined.write(header + "\n")
         buf = io.StringIO()
-        with contextlib.redirect_stdout(Tee(sys.__stdout__, buf)):
+        with common.capture_logs(buf):
             try:
                 fn()
             except Exception as e:
-                print(f"!! demonstration failed: {e!r}")
+                log(name, "**", f"Demonstration failed: {e!r}")
         combined.write(buf.getvalue())
         path = os.path.join(config.TRANSCR, f"{name.lower()}.txt")
         with open(path, "w", encoding="utf-8") as f:

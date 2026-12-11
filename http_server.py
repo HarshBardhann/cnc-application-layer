@@ -8,7 +8,7 @@ Implements:  GET, HEAD, POST
              percent-decoding and directory-traversal protection
 """
 
-import os, socket, datetime, urllib.parse, threading
+import os, socket, datetime, urllib.parse, threading, html
 import config
 from common import TCPServer, log, recv_until
 
@@ -29,6 +29,8 @@ class HTTPServer(TCPServer):
         raw = recv_until(conn, b"\r\n\r\n")
         if not raw:
             return
+        if b"\r\n\r\n" not in raw:
+            return self.respond(conn, 400, b"Incomplete headers\n")
         head, _, rest = raw.partition(b"\r\n\r\n")
         lines = head.decode("utf-8", "replace").split("\r\n")
         for l in lines:
@@ -40,7 +42,7 @@ class HTTPServer(TCPServer):
         except ValueError:
             return self.respond(conn, 400, b"Malformed request line\n")
 
-        if not version.startswith("HTTP/1."):
+        if version not in ("HTTP/1.0", "HTTP/1.1"):
             return self.respond(conn, 505, b"Only HTTP/1.x supported\n")
 
         headers = {}
@@ -59,12 +61,13 @@ class HTTPServer(TCPServer):
         path = urllib.parse.unquote(target.split("?", 1)[0])
         if path.endswith("/"):
             path += "index.html"
-        full = os.path.normpath(os.path.join(config.WWWROOT, path.lstrip("/\\")))
-        if not full.startswith(os.path.normpath(config.WWWROOT)):
+        root = os.path.realpath(config.WWWROOT)
+        full = os.path.realpath(os.path.join(root, path.lstrip("/\\")))
+        if os.path.commonpath([root, full]) != root:
             return self.respond(conn, 403, b"Directory traversal blocked\n")
         if not os.path.isfile(full):
             body = (b"<html><body><h1>404 Not Found</h1>"
-                    + path.encode() + b" is not on this server</body></html>")
+                    + html.escape(path).encode() + b" is not on this server</body></html>")
             return self.respond(conn, 404, body)
 
         with open(full, "rb") as f:
@@ -75,18 +78,23 @@ class HTTPServer(TCPServer):
 
     # ---------------------------------------------------------------- POST
     def do_post(self, conn, target, headers, already):
-        n = int(headers.get("content-length", 0))
-        body = already
+        try:
+            n = int(headers.get("content-length", 0))
+            if not 0 <= n <= 1048576 or "transfer-encoding" in headers:
+                raise ValueError
+        except ValueError:
+            return self.respond(conn, 400, b"Invalid body framing\n")
+        body = already[:n]
         while len(body) < n:
             chunk = conn.recv(min(4096, n - len(body)))
             if not chunk:
-                break
+                return self.respond(conn, 400, b"Incomplete body\n")
             body += chunk
         fields = urllib.parse.parse_qs(body.decode("utf-8", "replace"))
         log("HTTP", "**", f"POST body parsed: {fields}")
-        pretty = "".join(f"<li><b>{k}</b> = {v[0]}</li>" for k, v in fields.items())
+        pretty = "".join(f"<li><b>{html.escape(k)}</b> = {html.escape(v[0])}</li>" for k, v in fields.items())
         page = (f"<html><body><h1>201 Created</h1><p>Server received your form "
-                f"at {target}</p><ul>{pretty}</ul></body></html>").encode()
+                f"at {html.escape(target)}</p><ul>{pretty}</ul></body></html>").encode()
         self.respond(conn, 201, page)
 
     # ------------------------------------------------------------ response
