@@ -67,6 +67,8 @@ class DHCPServer:
     def _free_address(self, mac):
         if mac in self.leases:
             return self.leases[mac]
+        if mac in self.offered:
+            return self.offered[mac]
         taken = set(self.leases.values()) | set(self.offered.values())
         for ip in self.pool:
             if ip not in taken:
@@ -124,6 +126,7 @@ class DHCPServer:
 
         elif kind == dm.RELEASE:
             ip = self.leases.pop(mac, None)
+            self.offered.pop(mac, None)
             log("DHCP", "**", f"DHCPRELEASE - {ip} returned to the pool")
 
         elif kind == dm.INFORM:

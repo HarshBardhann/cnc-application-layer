@@ -8,18 +8,89 @@ so that all seven servers log their traffic in the same recognisable format.
 import socket, threading, datetime, sys, os
 import config
 
-LOCK = threading.Lock()
+from collections import deque
+from contextlib import contextmanager
 
-# ------------------------------------------------------------------ logging
-COLOURS = {"RX": "<--", "TX": "-->", "**": " * "}
+LOCK = threading.RLock()
+
+COLOURS = {
+    "RX": "<--",
+    "TX": "-->",
+    "**": " * "
+}
+
+EVENTS = deque(maxlen=10000)
+_CAPTURE = None
+_EVENT_ID = 0
+
 
 def log(proto, direction, text):
-    """Print one line of protocol traffic.  direction is RX, TX or **."""
-    stamp = datetime.datetime.now().strftime("%H:%M:%S.%f")[:-3]
+    global _EVENT_ID
+
+    stamp = datetime.datetime.now().strftime(
+        "%H:%M:%S.%f"
+    )[:-3]
+
     arrow = COLOURS.get(direction, direction)
+
     with LOCK:
         for line in str(text).replace("\r", "").split("\n"):
-            print(f"{stamp}  {proto:<6} {arrow}  {line}", flush=True)
+            _EVENT_ID += 1
+
+            event = {
+                "id": _EVENT_ID,
+                "timestamp": stamp,
+                "protocol": proto,
+                "direction": direction,
+                "message": line,
+                "thread": threading.current_thread().name
+            }
+
+            EVENTS.append(event)
+
+            formatted = (
+                f"{stamp}  {proto:<6} {arrow}  {line}"
+            )
+
+            print(formatted, flush=True)
+
+            if _CAPTURE is not None:
+                _CAPTURE.write(formatted + "\n")
+
+
+@contextmanager
+def capture_logs(buffer):
+    global _CAPTURE
+
+    with LOCK:
+        if _CAPTURE is not None:
+            raise RuntimeError("Log capture already active")
+
+        _CAPTURE = buffer
+
+    try:
+        yield
+    finally:
+        with LOCK:
+            _CAPTURE = None
+
+
+def get_events(protocol=None, after_id=0):
+    with LOCK:
+        return [
+            event.copy()
+            for event in EVENTS
+            if event["id"] > after_id
+            and (
+                protocol is None
+                or event["protocol"] == protocol.upper()
+            )
+        ]
+
+
+def clear_events():
+    with LOCK:
+        EVENTS.clear()
 
 def hexdump(data, limit=160):
     """Classic offset / hex / ASCII dump - used to show real wire bytes."""
