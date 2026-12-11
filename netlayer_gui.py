@@ -12,6 +12,7 @@ import interactive_clients as ic
 from secure_lab import SecureLab
 from mail_ssh_lab import ExtraLab
 from visual_lab import open_visualizer
+from analytics_lab import Store, open_analytics
 
 ctk.set_appearance_mode('dark')
 ctk.set_default_color_theme('blue')
@@ -41,9 +42,11 @@ class App(ctk.CTk):
             cards.grid_columnconfigure(i,weight=1); f=ctk.CTkFrame(cards,fg_color='#17263d'); f.grid(row=0,column=i,sticky='ew',padx=4)
             ctk.CTkLabel(f,text=label,text_color='#a8b8cc').pack(pady=(10,0)); v=ctk.CTkLabel(f,text='0',font=('Segoe UI',28,'bold'),text_color='#38bdf8'); v.pack(pady=(0,10)); self.metrics[key]=v
         controls=ctk.CTkFrame(body,fg_color='transparent'); controls.pack(fill='x',pady=8)
+        self.store=Store()
         self.buttons=[]
         for label,cmd in [('Start servers',self.start),('Run selected',self.run),('Stop servers',self.stop)]:
             b=ctk.CTkButton(controls,text=label,command=cmd,width=125); b.pack(side='left',padx=4); self.buttons.append(b)
+        ctk.CTkButton(controls,text='Analytics',width=90,command=lambda:open_analytics(self)).pack(side='left',padx=4)
         ctk.CTkButton(controls,text='Network analysis',width=130,command=lambda:open_visualizer(self)).pack(side='left',padx=4)
         self.status=ctk.CTkLabel(controls,text='Idle',text_color='#94a3b8'); self.status.pack(side='right',padx=5)
         self.workspace=ctk.CTkFrame(body,fg_color="#17263d")
@@ -239,6 +242,7 @@ class App(ctk.CTk):
                 widget.delete("1.0","end"); widget.insert("1.0",value)
         new=common.get_events(after_id=self.cursor)
         if new:
+            self.store.add(new)
             self.cursor=new[-1]['id']; full=len(self.events)+len(new)>self.events.maxlen; self.events.extend(new)
             if full:self.redraw()
             else:self.append(new)
@@ -260,7 +264,7 @@ class App(ctk.CTk):
             except OSError as e:messagebox.showerror('Export failed',str(e))
     def close(self):
         if self.busy:messagebox.showinfo('Please wait','A network operation is still running.'); return
-        self.stop_impl(); self.destroy()
+        self.stop_impl(); self.store.add(common.get_events(after_id=self.cursor)); self.store.close(); self.destroy()
 
 if __name__=='__main__':
     App().mainloop()
