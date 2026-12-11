@@ -9,6 +9,10 @@ from collections import deque, Counter
 import customtkinter as ctk
 import common, config, run_all
 import interactive_clients as ic
+from secure_lab import SecureLab
+from mail_ssh_lab import ExtraLab
+from visual_lab import open_visualizer
+from analytics_lab import Store, open_analytics
 
 ctk.set_appearance_mode('dark')
 ctk.set_default_color_theme('blue')
@@ -19,14 +23,14 @@ class App(ctk.CTk):
         self.title('NetLayer Lab V2.0 | Application Layer Studio')
         self.geometry('1200x760'); self.minsize(900,600)
         self.configure(fg_color='#0b1220')
-        self.servers=[]; self.busy=False; self.closing=False
+        self.extra=None; self.secure=None; self.servers=[]; self.busy=False; self.closing=False
         self.workspace_results=queue.Queue(); self.results=queue.Queue(); self.cursor=0; self.events=deque(maxlen=10000)
         self.selected=tk.StringVar(value='ALL'); self.filter=tk.StringVar(value='ALL')
         self.grid_columnconfigure(1,weight=1); self.grid_rowconfigure(0,weight=1)
-        side=ctk.CTkFrame(self,width=205,fg_color='#111c30',corner_radius=0); side.grid(row=0,column=0,sticky='ns'); side.grid_propagate(False)
+        side=ctk.CTkScrollableFrame(self,width=205,fg_color='#111c30',corner_radius=0); side.grid(row=0,column=0,sticky='ns')
         ctk.CTkLabel(side,text='NETLAYER',font=('Segoe UI',25,'bold'),text_color='#38bdf8').pack(pady=(25,0))
         ctk.CTkLabel(side,text='APPLICATION LAYER STUDIO',font=('Segoe UI',10)).pack(pady=(0,25))
-        for name in ['ALL']+[n for n,_ in run_all.DEMOS]:
+        for name in ['ALL']+[n for n,_ in run_all.DEMOS]+['HTTPS','FTPS','SSH','IMAP','IMAPS']:
             ctk.CTkButton(side,text='Overview / All demos' if name=='ALL' else name,anchor='w',fg_color='transparent',hover_color='#253a56',command=lambda n=name:self.choose(n)).pack(fill='x',padx=12,pady=3)
         ctk.CTkLabel(side,text='Local loopback laboratory\nTCP / UDP sockets',text_color='#94a3b8').pack(side='bottom',pady=20)
         body=ctk.CTkFrame(self,fg_color='transparent'); body.grid(row=0,column=1,sticky='nsew',padx=22,pady=18)
@@ -38,16 +42,19 @@ class App(ctk.CTk):
             cards.grid_columnconfigure(i,weight=1); f=ctk.CTkFrame(cards,fg_color='#17263d'); f.grid(row=0,column=i,sticky='ew',padx=4)
             ctk.CTkLabel(f,text=label,text_color='#a8b8cc').pack(pady=(10,0)); v=ctk.CTkLabel(f,text='0',font=('Segoe UI',28,'bold'),text_color='#38bdf8'); v.pack(pady=(0,10)); self.metrics[key]=v
         controls=ctk.CTkFrame(body,fg_color='transparent'); controls.pack(fill='x',pady=8)
+        self.store=Store()
         self.buttons=[]
         for label,cmd in [('Start servers',self.start),('Run selected',self.run),('Stop servers',self.stop)]:
             b=ctk.CTkButton(controls,text=label,command=cmd,width=125); b.pack(side='left',padx=4); self.buttons.append(b)
+        ctk.CTkButton(controls,text='Analytics',width=90,command=lambda:open_analytics(self)).pack(side='left',padx=4)
+        ctk.CTkButton(controls,text='Network analysis',width=130,command=lambda:open_visualizer(self)).pack(side='left',padx=4)
         self.status=ctk.CTkLabel(controls,text='Idle',text_color='#94a3b8'); self.status.pack(side='right',padx=5)
         self.workspace=ctk.CTkFrame(body,fg_color="#17263d")
         self.tools=tools=ctk.CTkFrame(body,fg_color='transparent'); tools.pack(fill='x',pady=(12,5))
         ctk.CTkLabel(tools,text='LIVE APPLICATION EVENTS',font=('Segoe UI',14,'bold')).pack(side='left')
         ctk.CTkButton(tools,text='Export CSV',width=90,command=self.export).pack(side='right',padx=4)
         ctk.CTkButton(tools,text='Clear view',width=85,command=self.clear).pack(side='right',padx=4)
-        ctk.CTkOptionMenu(tools,values=['ALL']+list(config.PORTS),variable=self.filter,command=lambda _:self.redraw(),width=100).pack(side='right',padx=4)
+        ctk.CTkOptionMenu(tools,values=['ALL']+list(config.PORTS)+['HTTPS','FTPS','SSH','IMAP','IMAPS'],variable=self.filter,command=lambda _:self.redraw(),width=100).pack(side='right',padx=4)
         self.log=ctk.CTkTextbox(body,fg_color='#080f1c',font=('Consolas',12),wrap='none'); self.log.pack(fill='both',expand=True); self.log.configure(state='disabled')
         ctk.CTkLabel(body,text='TX/RX are endpoint log directions, not packet counts. Demo traffic stays on localhost.',text_color='#94a3b8',font=('Segoe UI',11)).pack(anchor='w',pady=5)
         self.protocol('WM_DELETE_WINDOW',self.close); self.after(150,self.poll)
@@ -60,6 +67,10 @@ class App(ctk.CTk):
     def build_workspace(self,name):
         self.workspace.pack_forget()
         for child in self.workspace.winfo_children(): child.destroy()
+        if name in ('SSH','IMAP','IMAPS'):
+            self.build_extra_workspace(name); return
+        if name in ('HTTPS','FTPS'):
+            self.build_secure_workspace(name); return
         if name in ('TELNET','DHCP'):
             self.build_address_workspace(name); return
         if name in ('FTP','SMTP','POP3'):
@@ -144,6 +155,48 @@ class App(ctk.CTk):
                 self.start_impl(); self.workspace_results.put((result,fn()))
             self.task(work)
         ctk.CTkButton(self.workspace,text='Run commands' if name=='TELNET' else 'Execute DHCP',command=execute).pack(anchor='e',padx=12,pady=4)
+    def build_secure_workspace(self,name):
+        self.workspace.pack(fill='x',pady=5,before=self.tools)
+        row=ctk.CTkFrame(self.workspace); row.pack(fill='x',padx=8,pady=5)
+        def entry(value,secret=False):
+            e=ctk.CTkEntry(row,show='*' if secret else ''); e.pack(side='left',fill='x',expand=True,padx=3); e.insert(0,value); return e
+        op=ctk.CTkOptionMenu(row,values=['GET','POST','HEAD'] if name=='HTTPS' else ['List','Upload','Download']); op.pack(side='left')
+        if name=='HTTPS': a=entry('/index.html'); b=entry('hello TLS')
+        else: a=entry('student'); b=entry('cnc2026',True); remote=entry('readme.txt')
+        result=ctk.CTkTextbox(self.workspace,height=135); result.pack(fill='x',padx=8,pady=5)
+        def execute():
+            if self.busy:return
+            action,av,bv=op.get(),a.get(),b.get(); path=''; filename=''
+            if name=='FTPS':
+                filename=remote.get()
+                if action=='Upload':path=filedialog.askopenfilename()
+                elif action=='Download':path=filedialog.asksaveasfilename(initialfile=filename)
+                if action!='List' and not path:return
+            def work():
+                common.ensure_dirs()
+                if self.secure is None:self.secure=SecureLab()
+                value=self.secure.https(action,av,bv) if name=='HTTPS' else self.secure.ftps(action,av,bv,filename,path)
+                self.workspace_results.put((result,value))
+            self.task(work)
+        ctk.CTkButton(self.workspace,text='Execute the selected protocol operation',command=execute).pack(pady=5)
+    def build_extra_workspace(self,name):
+        self.workspace.pack(fill='x',pady=5,before=self.tools)
+        row=ctk.CTkFrame(self.workspace); row.pack(fill='x',padx=8,pady=5)
+        def entry(value,secret=False):
+            e=ctk.CTkEntry(row,show='*' if secret else ''); e.pack(side='left',fill='x',expand=True,padx=3); e.insert(0,value); return e
+        user=entry('admin' if name=='SSH' else 'user2'); pw=entry('cisco123' if name=='SSH' else '1234',True)
+        op=ctk.CTkOptionMenu(row,values=['Command'] if name=='SSH' else ['List','Retrieve']); op.pack(side='left')
+        arg=entry('show ip route' if name=='SSH' else '1')
+        result=ctk.CTkTextbox(self.workspace,height=135); result.pack(fill='x',padx=8,pady=5)
+        def execute():
+            if self.busy:return
+            u,p,o,a=user.get(),pw.get(),op.get(),arg.get()
+            def work():
+                common.ensure_dirs()
+                if self.extra is None:self.extra=ExtraLab()
+                self.workspace_results.put((result,self.extra.execute(name,u,p,o,a)))
+            self.task(work)
+        ctk.CTkButton(self.workspace,text='Execute laboratory operation',command=execute).pack(pady=5)
     def task(self,fn):
         if self.busy:return
         self.busy=True; self.status.configure(text='Working...')
@@ -158,6 +211,8 @@ class App(ctk.CTk):
     def start(self):self.task(self.start_impl)
     def run(self):
         selected=self.selected.get()
+        if selected in ("HTTPS","FTPS","SSH","IMAP","IMAPS"):
+            messagebox.showinfo("TLS laboratory","Use Execute the selected protocol operation in the workspace."); return
         def work():
             self.start_impl()
             for name,fn in run_all.DEMOS:
@@ -165,6 +220,8 @@ class App(ctk.CTk):
                     common.log('FTP' if name=='FTPBAD' else name,'**','GUI demo started'); fn(); time.sleep(.2)
         self.task(work)
     def stop_impl(self):
+        if self.extra is not None:self.extra.stop(); self.extra=None
+        if self.secure is not None:self.secure.stop(); self.secure=None
         for s in reversed(self.servers):s.stop()
         self.servers=[]
     def stop(self):self.task(self.stop_impl)
@@ -185,11 +242,12 @@ class App(ctk.CTk):
                 widget.delete("1.0","end"); widget.insert("1.0",value)
         new=common.get_events(after_id=self.cursor)
         if new:
+            self.store.add(new)
             self.cursor=new[-1]['id']; full=len(self.events)+len(new)>self.events.maxlen; self.events.extend(new)
             if full:self.redraw()
             else:self.append(new)
         counts=Counter(e['direction'] for e in self.events)
-        for key,val in [('servers',len(self.servers)),('events',len(self.events)),('tx',counts['TX']),('rx',counts['RX'])]:self.metrics[key].configure(text=str(val))
+        for key,val in [('servers',len(self.servers)+(2 if self.secure else 0)+(3 if self.extra else 0)),('events',len(self.events)),('tx',counts['TX']),('rx',counts['RX'])]:self.metrics[key].configure(text=str(val))
         try:
             status,error=self.results.get_nowait(); self.busy=False; self.status.configure(text=status)
             for b in self.buttons:b.configure(state='normal')
@@ -206,7 +264,7 @@ class App(ctk.CTk):
             except OSError as e:messagebox.showerror('Export failed',str(e))
     def close(self):
         if self.busy:messagebox.showinfo('Please wait','A network operation is still running.'); return
-        self.stop_impl(); self.destroy()
+        self.stop_impl(); self.store.add(common.get_events(after_id=self.cursor)); self.store.close(); self.destroy()
 
 if __name__=='__main__':
     App().mainloop()
