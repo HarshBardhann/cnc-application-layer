@@ -60,6 +60,8 @@ class App(ctk.CTk):
     def build_workspace(self,name):
         self.workspace.pack_forget()
         for child in self.workspace.winfo_children(): child.destroy()
+        if name in ('FTP','SMTP','POP3'):
+            self.build_transfer_workspace(name); return
         if name not in ('HTTP','DNS'): return
         self.workspace.pack(fill='x',pady=5,before=self.tools)
         bar=ctk.CTkFrame(self.workspace,fg_color='transparent'); bar.pack(fill='x',padx=8,pady=6)
@@ -77,6 +79,44 @@ class App(ctk.CTk):
                 self.workspace_results.put((result,value))
             self.task(work)
         ctk.CTkButton(bar,text='Send request' if name=='HTTP' else 'Resolve',command=send,width=110).pack(side='left',padx=4)
+    def build_transfer_workspace(self,name):
+        self.workspace.pack(fill='x',pady=5,before=self.tools)
+        bar=ctk.CTkFrame(self.workspace,fg_color='transparent'); bar.pack(fill='x',padx=8,pady=4)
+        fields={}
+        def entry(parent,key,value,secret=False):
+            f=ctk.CTkFrame(parent,fg_color='transparent'); f.pack(side='left',fill='x',expand=True,padx=3)
+            ctk.CTkLabel(f,text=key).pack(anchor='w')
+            e=ctk.CTkEntry(f,show='*' if secret else ''); e.pack(fill='x'); e.insert(0,value); fields[key]=e
+        if name=='SMTP':
+            entry(bar,'Sender','user1@cnclab.local'); entry(bar,'Recipient','user2@cnclab.local')
+            row=ctk.CTkFrame(self.workspace,fg_color='transparent'); row.pack(fill='x',padx=8)
+            entry(row,'Subject','NetLayer test')
+            body=ctk.CTkTextbox(self.workspace,height=65); body.pack(fill='x',padx=12,pady=4); body.insert('1.0','Hello from NetLayer Lab')
+        else:
+            entry(bar,'Username','student' if name=='FTP' else 'user2'); entry(bar,'Password','cnc2026' if name=='FTP' else '1234',True)
+            row=ctk.CTkFrame(self.workspace,fg_color='transparent'); row.pack(fill='x',padx=8,pady=4)
+            action=ctk.CTkOptionMenu(row,values=['List','Upload','Download'] if name=='FTP' else ['List','Retrieve']); action.pack(side='left',padx=3)
+            if name=='FTP':
+                mode=ctk.CTkOptionMenu(row,values=['Passive','Active']); mode.pack(side='left',padx=3); entry(row,'Remote filename','readme.txt')
+            else: entry(row,'Message number','1')
+        result=ctk.CTkTextbox(self.workspace,height=105,font=('Consolas',12)); result.pack(fill='x',padx=12,pady=4)
+        def send():
+            if self.busy: return
+            v={k:e.get() for k,e in fields.items()}
+            if name=='SMTP':
+                text=body.get('1.0','end-1c'); fn=lambda:ic.smtp_send(v['Sender'],v['Recipient'],v['Subject'],text)
+            elif name=='POP3':
+                a=action.get(); fn=lambda:ic.pop3_operation(a,v['Username'],v['Password'],v['Message number'])
+            else:
+                a,m=action.get(),mode.get(); local=''; remote=v['Remote filename']
+                if a=='Upload': local=filedialog.askopenfilename()
+                elif a=='Download': local=filedialog.asksaveasfilename(initialfile=remote)
+                if a!='List' and not local:return
+                fn=lambda:ic.ftp_operation(a,v['Username'],v['Password'],m,remote,local)
+            def work():
+                self.start_impl(); self.workspace_results.put((result,fn()))
+            self.task(work)
+        ctk.CTkButton(self.workspace,text='Send email' if name=='SMTP' else 'Execute operation',command=send).pack(anchor='e',padx=12,pady=4)
     def task(self,fn):
         if self.busy:return
         self.busy=True; self.status.configure(text='Working...')

@@ -43,3 +43,56 @@ def dns_lookup(name, kind):
     for _ in range(hdr['ancount']):
         rr,offset=dm.parse_rr(data,offset); lines.append(f'{rr["name"]}  {rr["ttl"]}  IN  {rr["type"]}  {rr["value"]}')
     common.log('DNS','RX','\n'.join(lines)); return '\n'.join(lines)+'\n\nWire response (first 160 bytes):\n'+common.hexdump(data)
+
+# Standard-library clients interoperate with the existing hand-written servers.
+import ftplib, smtplib, poplib, hashlib, os
+from email.message import EmailMessage
+from pathlib import Path
+
+def clean_field(value):
+    if not value or any(c in value for c in '\r\n\x00'): raise ValueError('Invalid or empty field')
+    return value
+
+def ftp_operation(action,user,password,mode,remote,local):
+    clean_field(user); clean_field(password)
+    if action != 'List': clean_field(remote)
+    start=time.monotonic()
+    with ftplib.FTP(timeout=8) as f:
+        f.connect(config.HOST,config.port('FTP')); f.login(user,password); f.set_pasv(mode=='Passive')
+        if action=='List':
+            lines=[]; f.retrlines('LIST',lines.append); return '\n'.join(lines) or '(empty directory)'
+        if action=='Upload':
+            if Path(local).stat().st_size>10*1024*1024: raise ValueError('File exceeds 10 MiB')
+            data=Path(local).read_bytes()
+            import io
+            reply=f.storbinary('STOR '+remote,io.BytesIO(data))
+        elif action=='Download':
+            buf=bytearray()
+            def receive(chunk):
+                buf.extend(chunk)
+                if len(buf)>10*1024*1024: raise ValueError('File exceeds 10 MiB')
+            reply=f.retrbinary('RETR '+remote,receive); data=bytes(buf); Path(local).write_bytes(data)
+        else: raise ValueError('Unknown FTP operation')
+        return f'{reply}\n{len(data)} bytes | {(time.monotonic()-start)*1000:.1f} ms\nSHA-256: {hashlib.sha256(data).hexdigest()}'
+
+def smtp_send(sender,recipient,subject,body):
+    for address in (sender,recipient):
+        clean_field(address)
+        if address not in [u+'@'+config.MAIL_DOMAIN for u in config.MAIL_USERS]: raise ValueError('Use a local laboratory mailbox address')
+    clean_field(subject)
+    if len(body.encode())>32000: raise ValueError('Message exceeds 32 KB')
+    msg=EmailMessage(); msg['From']=sender; msg['To']=recipient; msg['Subject']=subject; msg.set_content(body)
+    with smtplib.SMTP(config.HOST,config.port('SMTP'),timeout=8) as s:
+        refused=s.send_message(msg)
+        if refused: raise ValueError(str(refused))
+    return 'SMTP accepted message for '+recipient+'\nOpen POP3 to retrieve it.'
+
+def pop3_operation(action,user,password,number):
+    clean_field(user); clean_field(password)
+    with poplib.POP3(config.HOST,config.port('POP3'),timeout=8) as p:
+        p.user(user); p.pass_(password)
+        if action=='List':
+            count,size=p.stat(); _,lines,_=p.list(); return f'{count} messages | {size} bytes\nMessage number / size\n'+'\n'.join(x.decode('ascii','replace') for x in lines)
+        n=int(number)
+        if n<1: raise ValueError('Message number must be positive')
+        _,lines,size=p.retr(n); return f'{size} bytes\n\n'+b'\n'.join(lines).decode('utf-8','replace')
