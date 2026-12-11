@@ -1,147 +1,133 @@
-# Application Layer — Implementation of the Layer and its Protocols
+# AI-First CRM — HCP Module: Log Interaction Screen
 
-**Course:** Computer Network and Communications (CNC)
-**Project:** Choose one OSI layer and implement it together with its protocols
-**Layer chosen:** Application Layer (Layer 7 of OSI / Layer 4 of TCP-IP)
-**Institution:** Shri Mata Vaishno Devi University, School of Computer Science and Engineering
-
----
-
-## What this project is
-
-Seven application-layer protocols, each implemented **from scratch on Berkeley
-sockets** — a server and a matching client for every one. No web framework,
-no `http.client`, no `ftplib`, `smtplib`, `poplib`, `dnspython` or `telnetlib`.
-Only the Python standard library's `socket`, `struct` and `threading`.
-
-Both of the layer's service models are covered:
-
-| Protocol | Transport | Format | Service model | Files |
-|---|---|---|---|---|
-| HTTP   | TCP | text   | request / response, stateless | `http_server.py`, `http_client.py` |
-| DNS    | UDP | binary | query / response, connectionless | `dns_server.py`, `dns_client.py`, `dns_message.py` |
-| FTP    | TCP | text   | two connections: control + data, active **and** passive | `ftp_server.py`, `ftp_client.py` |
-| SMTP   | TCP | text   | push, store-and-forward | `smtp_server.py`, `smtp_client.py` |
-| POP3   | TCP | text   | pull, stateful (3 states) | `pop3_server.py`, `pop3_client.py` |
-| TELNET | TCP | text   | character stream + option negotiation | `telnet_server.py`, `telnet_client.py` |
-| DHCP   | UDP | binary | broadcast discovery, DORA | `dhcp_server.py`, `dhcp_client.py`, `dhcp_message.py` |
-
-SMTP and POP3 **interoperate**: a message submitted through the SMTP server is
-written to a mailbox and then genuinely retrieved through the POP3 server.
-
----
-
-## How to run it
-
-Requires Python 3.8 or newer. There is nothing to install.
+A split-screen CRM tool for pharma field representatives. The **left panel** is a
+read-only "Log HCP Interaction" form; the **right panel** is a conversational AI
+assistant. The rep never types into the form directly — every field is populated
+by a LangGraph agent that parses natural language and dispatches the result into
+the app's Redux store.
 
 ```
-python run_all.py
+┌───────────────────────────┬───────────────────────────┐
+│  Log HCP Interaction      │   🤖 AI Assistant          │
+│  (read-only form fields)  │   (chat: "Describe          │
+│  populated only by chat → │    Interaction...")        │
+└───────────────────────────┴───────────────────────────┘
 ```
 
-This starts all seven servers, runs every client demonstration in order, prints
-the full protocol dialogue, and writes a transcript of each protocol into
-`transcripts/`.
+## Architecture
 
-Other ways to run it:
+| Layer        | Tech                                                   |
+|--------------|---------------------------------------------------------|
+| Frontend     | React + Redux Toolkit + styled-components (Inter font)  |
+| Backend      | Python 3.11 + FastAPI                                    |
+| Orchestration| LangGraph (`StateGraph`, conditional edges)              |
+| LLM          | Groq `gemma2-9b-it` (primary), `llama-3.3-70b-versatile` (fallback for delegation) |
+| Database     | PostgreSQL/MySQL via SQLAlchemy (SQLite by default for zero-setup local runs) |
 
-```
-python run_all.py http dns        only the named protocols
-python run_all.py --servers       start the servers and leave them running
-python http_server.py             run one server on its own
-python http_client.py             run one client on its own
-python dns_client.py www.cnclab.local A      ad-hoc DNS lookup
-python telnet_client.py -i        a real interactive Telnet session
-```
+### Data flow
 
-With `--servers` running you can also point ordinary tools at the servers,
-which is the strongest demonstration of correctness:
+1. User types a message in the chat panel → `POST /api/chat`.
+2. FastAPI hands the message + current form state to `run_agent_turn` in `agent.py`.
+3. The LangGraph graph classifies **intent** with Groq, then routes via a
+   conditional edge to the matching tool node.
+4. The tool node mutates `form_state` (and/or reads the DB) and produces an
+   `assistant_reply`.
+5. FastAPI returns the updated form state; the Redux slice (`crmSlice.js`)
+   writes it into the store, and React re-renders the (still read-only) form.
 
-```powershell
-curl http://127.0.0.1:8080/index.html
-curl -X POST -d "name=Harsh&roll=24bcs026" http://127.0.0.1:8080/submit
-ftp -n -s:ftpcmds.txt          # see below
-```
+### The 5 LangGraph tools
 
-A browser opened at <http://127.0.0.1:8080/> renders the served page.
+| # | Tool | Trigger | What it does |
+|---|------|---------|---------------|
+| 1 | `log_interaction` | New interaction described | Groq extracts HCP name, type, date/time, attendees, topics, materials, and sentiment into a Pydantic schema (`InteractionExtraction`), which becomes the new form state. |
+| 2 | `edit_interaction` | User corrects a prior field ("actually, change the name to Dr. John and sentiment to negative") | Groq diffs the instruction against the current form state (`InteractionEdit`), returning **only** the changed keys so everything else is preserved. |
+| 3 | `search_hcp_directory` | Fires automatically after `log_interaction`, or on demand ("look up Dr. Smith") | Looks up the HCP name against a clinical directory table, resolving a canonical name + NPI number, and corrects the form field if a match is found. |
+| 4 | `compliance_check_materials` | Fires automatically after `search_hcp_directory`, or on demand ("is the off-label flyer compliant?") | Cross-checks each shared material against an approved-materials catalog (`approved` / `restricted` / `expired` / `unknown`) and surfaces anything that needs MLR review. |
+| 5 | `fetch_historical_context` | "What did we discuss with Dr. Smith last time?" | Pulls the most recent prior `Interaction` row for that HCP so the rep has context walking into the call. |
 
-For FTP, put these lines in `ftpcmds.txt` — the Windows client uses **active mode
-(PORT)**, which the server supports:
-
-```
-open 127.0.0.1 2121
-user student cnc2026
-ls
-get readme.txt
-bye
-```
-
-For DNS, Windows `nslookup` refuses to query a non-standard port, so use Node instead
-(any independent resolver will do):
-
-```powershell
-node -e "const d=require('dns');const r=new d.promises.Resolver();r.setServers(['127.0.0.1:5300']);r.resolve4('www.cnclab.local').then(console.log)"
-```
-
-### Verified interoperability
-
-| Client | Result |
-|---|---|
-| `curl` GET and POST | 200 OK and 201 Created; browser renders the page with CSS |
-| Node.js `dns.Resolver` | A records resolved, CNAME followed, unknown name → `ENOTFOUND` |
-| Windows `ftp.exe` | Logs in, lists and downloads `readme.txt` using active mode |
-| our SMTP → our POP3 | message submitted over SMTP retrieved intact over POP3 |
-
----
-
-## Ports
-
-Every server uses a **high port** so the project runs without administrator
-rights. The real IANA port is in brackets.
-
-| Protocol | Port used | Real port | Transport |
-|---|---|---|---|
-| HTTP | 8080 | 80 | TCP |
-| DNS | 5300 | 53 | UDP |
-| FTP | 2121 | 21 (data 20) | TCP |
-| SMTP | 2525 | 25 | TCP |
-| POP3 | 1110 | 110 | TCP |
-| TELNET | 2323 | 23 | TCP |
-| DHCP | 6767 | 67 (client 68) | UDP |
-
-Change them in `config.py`.
-
-> **Not 5353 for DNS.** 5353 is the mDNS port and is normally already taken on Windows.
-> The UDP servers deliberately do **not** set `SO_REUSEADDR`, so if a port is occupied the
-> bind fails loudly instead of appearing to work while another process receives the
-> datagrams.
-
----
-
-## Layout
+The graph pipeline for a brand-new log looks like:
 
 ```
-config.py            ports, zone file, DHCP pool, demo accounts
-common.py            threaded TCP server base, wire logging, hex dump
-dns_message.py       DNS message encoder / decoder (RFC 1035)
-dhcp_message.py      DHCP message encoder / decoder (RFC 2131)
-*_server.py          the seven servers
-*_client.py          the seven clients
-run_all.py           starts everything and captures transcripts
-www/                 documents served over HTTP
-ftproot/             files served over FTP
-maildir/             mailboxes, written by SMTP and read by POP3
-transcripts/         captured output, one file per protocol
-docs/                project report
+classify_intent --(log_interaction)--> log_interaction
+                                             │
+                                             ▼
+                                  search_hcp_directory
+                                             │
+                                             ▼
+                                compliance_check_materials
+                                             │
+                                             ▼
+                                            END
 ```
 
----
+`edit_interaction`, standalone `search_hcp_directory` / `compliance_check_materials`
+calls, and `fetch_historical_context` each route directly from `classify_intent` to
+their own node and then to `END`. A `general_chat` fallback node handles anything
+that isn't a CRM action.
 
-## A note on the demonstration accounts
+### Why Groq's two models
 
-`config.py` contains fixed usernames and passwords (`student`/`cnc2026`,
-`user1`/`1234`, `admin`/`cisco123`). These are **lab fixtures for a local
-demonstration**, deliberately visible so the dialogue can be followed. They are
-not credentials for any real system. The Telnet server likewise exposes a
-**simulated** Cisco-style command table and never executes anything on the host
-operating system.
+`gemma2-9b-it` is used for every extraction/classification call because it's fast
+and cheap. If its JSON output ever fails validation (`_extract_json` /
+`ValidationError`), `call_llm_for_json` automatically re-issues the same prompt to
+`llama-3.3-70b-versatile` — a simple delegation strategy that trades latency for
+reliability only when needed.
+
+## Project structure
+
+```
+backend/
+  database.py     # SQLAlchemy models: HCP, Material, Interaction, ChatMessage
+  agent.py         # TypedDict state, Pydantic schemas, 5 tools, compiled StateGraph
+  main.py          # FastAPI routes: /api/chat, /api/interactions, /api/chat/{id}
+  requirements.txt
+  .env.example
+frontend/
+  src/
+    store/
+      crmSlice.js  # Redux Toolkit slice + async thunks calling the backend
+      store.js
+    App.jsx        # Split-screen UI: read-only form + chat panel
+    main.jsx
+  index.html
+  package.json
+  vite.config.js
+  .env.example
+```
+
+## Running locally
+
+### Backend
+
+```bash
+cd backend
+python3 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env        # add your real GROQ_API_KEY
+uvicorn main:app --reload --port 8000
+```
+
+By default this uses a local `hcp_crm.db` SQLite file so you can run it with zero
+external services. To use Postgres or MySQL instead, set `DATABASE_URL` in `.env`
+(examples are in `.env.example`) — the SQLAlchemy models work unchanged against
+either engine.
+
+### Frontend
+
+```bash
+cd frontend
+npm install
+cp .env.example .env        # points VITE_API_BASE at the backend
+npm run dev
+```
+
+Open `http://localhost:5173`. Type something like:
+
+> "Met with Dr. Smith today, discussed Prodo-X efficacy, sentiment was positive, shared the Prodo-X brochure and sample pack."
+
+The form on the left fills in automatically, the HCP gets verified against the
+directory, and the materials get a compliance badge. Then try:
+
+> "Actually, the sentiment was negative and the name was Dr. John."
+
+Only those two fields change — the rest of the form stays intact.
